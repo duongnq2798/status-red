@@ -190,7 +190,7 @@ What is in the code today:
 - **Failure has a plan.** When the model is missing, too slow, or answers in the wrong form, the game goes on with its rules. When Agora repeats a request, it gets the same answer again. When a browser disappears, Dana's agent is set to leave after 45 seconds alone.
 - **1,297 automatic tests** (24 December 2026) run on every pull request and every push to `main`. More than 500 of them check how one sentence is read. Agora, Claude and Redis are replaced by stand-ins, so the tests do not replace a real voice call.
 
-In Talk, your voice goes to Agora, and Deepgram turns it into text. With a Claude key set, unclear sentences are also sent to Anthropic, and for small talk recent lines of the call go with them.
+In Talk, your voice goes to Agora, and Deepgram turns it into text. In Type, the game runs in your browser, but a sentence that the rules are not sure about goes to our server, and for small talk a few earlier lines go with it. With a Claude key set, the server sends them on to Anthropic. Without one, as on the public site, it does nothing with them.
 
 ## How well does it understand new sentences?
 

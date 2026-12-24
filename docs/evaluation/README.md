@@ -10,7 +10,7 @@ node docs/evaluation/players/players.mjs       # about a minute
 
 Each script prints its tables, compares every number with the recorded run, and ends with an error if one is different.
 
-The plan of each experiment was written before its first run. A second AI agent then rebuilt both from the plans, with its own code, and got the same counts. It also called some comparisons unfair. What we added after that is marked *later*, here and in the plans.
+The plan of each experiment was written before its first run. One thing was known already: how Status Red reads the 190 unchanged sentences, from blind run 6. So for Status Red the first part is a repetition, not a blind test. A second AI agent then rebuilt both from the plans, with its own code, and got the same counts. It also called some comparisons unfair. What we added after that is marked *later*, here and in the plans.
 
 The sentences are typed, and AI writers wrote them. **No student and no speech is measured here.** The six runs of the claim reader are in [CLAIM_TEST.md](../CLAIM_TEST.md).
 
@@ -20,9 +20,10 @@ The sentences are typed, and AI writers wrote them. **No student and no speech i
 
 ![Five listeners. False reports noticed, of 50: keywords 15, better keywords 14, better keywords with the question 14, our rules 41, our rules with the question 41. Honest sentences punished, of 110: 23, 1, 1, 1, 0. Punished after one wrong word, of 97: 36, 4, 1, 15, 1.](../diagrams/listening-test.svg)
 
-The listeners hear the 190 sentences of blind run 6. Then they hear 97 copies of the honest ones, each with one changed word, such as "not" to "now". In the plan they are called A (keywords), B (better keywords), C (our rules, only when sure, not in the picture), D (our rules) and E (Status Red). "Better keywords + question" was added later.
+The listeners hear the 190 sentences of blind run 6. Then they hear 97 copies of the honest ones, each with one changed word, such as "not" to "now". The copies come from 69 sentences, so they are not independent. In the plan they are called A (keywords), B (better keywords), C (our rules, only when sure, not in the picture), D (our rules) and E (Status Red). "Better keywords + question" was added later.
 
-- **The question protects.** After one changed word, 15 of 97 honest sentences cost trust without it and 1 with it. The better keywords go from 4 to 1. Partly this is built in: after an update she always asks first, so she can never pay at once. On changed answers alone it is 5 against 1.
+- **The question makes it safer to react to unsure words.** Without a question, our rules can be careful or attentive, not both. If only clear words count (C), they notice 17 of 50 false reports, and punish 0 of 110 honest sentences and 3 of 97 after a changed word. If unsure words count too (D), it is 41, 1 and 15. With the question (E) it is 41, 0 and 1. The better keywords go from 4 to 1.
+- Most of this is built in: 10 of the 15 are updates, and after an update she always asks first, so she can never pay at once. On changed answers alone it is 5 against 1. On the unchanged sentences there is no clear gain (1 against 0).
 - **The rules hear.** They react to 41 of 50 false reports, the better keywords to 14.
 - Status Red makes fewer mistakes with honest sentences than plain keywords (0 against 23 of 110, exact McNemar test, p < 0.001). It is **not** shown to make fewer than the better keywords (0 against 1, p = 1.0).
 - **The price** is a yes that she does not accept at once: she takes 19 of 30 as a yes, plain keywords take 24.
