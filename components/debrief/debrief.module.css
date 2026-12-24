@@ -1,0 +1,360 @@
+.page {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--counter);
+}
+
+.strip {
+  position: relative;
+  flex: none;
+  height: calc(var(--u) * 13);
+  overflow: hidden;
+}
+
+.body {
+  flex: 1;
+  padding: calc(var(--u) * 1) var(--pad) calc(var(--u) * 2);
+}
+
+.caption {
+  font-size: max(16px, calc(var(--u) * 1.12));
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.top {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: calc(var(--u) * 3);
+  margin: calc(var(--u) * 1.1) 0 calc(var(--u) * 1.8);
+}
+
+.top h1 {
+  font: 700 calc(var(--u) * 3.4) / 1.06 var(--shop);
+  letter-spacing: -0.02em;
+  outline: 0;
+  text-wrap: balance;
+}
+
+.sum {
+  margin-top: 0.6em;
+}
+
+.price {
+  margin-top: 0.35em;
+  font-size: max(18px, calc(var(--u) * 1.6));
+  font-weight: 650;
+  color: var(--red);
+}
+
+.sum b,
+.price b {
+  font-weight: 750;
+}
+
+.firstTime {
+  margin-top: 0.35em;
+  color: var(--muted);
+}
+
+.error {
+  margin-top: 0.4em;
+  font-weight: 650;
+  color: var(--red);
+}
+
+.actions {
+  flex: none;
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 10px;
+  padding-bottom: 4px;
+}
+
+/* The third choice: words only, below the others, and as large to the finger. */
+.quiet {
+  grid-column: 1 / -1;
+  justify-self: end;
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0;
+  font-size: max(17px, calc(var(--u) * 1.2));
+  font-weight: 600;
+  white-space: nowrap;
+  text-decoration: underline;
+  text-underline-offset: 0.22em;
+  text-decoration-thickness: 1.5px;
+}
+
+.quiet:hover {
+  text-decoration-thickness: 3px;
+}
+
+.table {
+  width: calc(100% + var(--u) * 3);
+  margin-left: calc(var(--u) * -1.5);
+  border-collapse: separate;
+  border-spacing: 0;
+  table-layout: fixed;
+}
+
+.table th {
+  width: 34%;
+  padding: 0 calc(var(--u) * 1.5) calc(var(--u) * 0.6);
+  font-size: max(17px, calc(var(--u) * 1.2));
+  font-weight: 700;
+  text-align: left;
+}
+
+.table th:nth-child(2) {
+  width: 30%;
+}
+
+.table td {
+  padding: calc(var(--u) * 1.1) calc(var(--u) * 1.5) calc(var(--u) * 1.2);
+  vertical-align: top;
+}
+
+/* The one that cost the most stands on its own sheet. */
+.table tbody tr:first-child td {
+  padding-block: calc(var(--u) * 1.5) calc(var(--u) * 1.6);
+  background: #fff;
+}
+
+.table tbody tr:first-child td:first-child {
+  border-radius: 14px 0 0 14px;
+}
+
+.table tbody tr:first-child td:last-child {
+  border-radius: 0 14px 14px 0;
+}
+
+.quote {
+  font-size: max(18px, calc(var(--u) * 1.6));
+  font-weight: 750;
+  line-height: 1.18;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.quote[data-size='small'],
+.quote[data-size='smaller'] {
+  font-size: max(17px, calc(var(--u) * 1.35));
+}
+
+.quote[data-size='tiny'] {
+  font-size: max(16px, calc(var(--u) * 1.15));
+}
+
+/* Never more than a quarter of the window, so that the rows below it are seen too. */
+.table tr:first-child .quote[data-size='large'] {
+  font-size: calc(var(--u) * 2.6);
+}
+
+.table tr:first-child .quote[data-size='medium'] {
+  font-size: calc(var(--u) * 1.95);
+}
+
+.table tr:first-child .quote[data-size='small'] {
+  font-size: max(18px, calc(var(--u) * 1.6));
+}
+
+.verdict {
+  display: flex;
+  gap: 0.5em;
+  margin-top: 0.45em;
+  font-weight: 650;
+}
+
+.mark {
+  flex: none;
+  width: 1.1em;
+  height: 1.1em;
+  margin-top: 0.14em;
+}
+
+[data-verdict='false'] .verdict {
+  color: var(--red);
+}
+
+[data-verdict='true'] .verdict {
+  color: var(--leaf);
+}
+
+.quote + .quote {
+  margin-top: 0.3em;
+}
+
+/* One small shelf for each time it was said. */
+.then {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  margin-bottom: calc(var(--u) * 0.6);
+}
+
+.then b {
+  font-weight: 750;
+  line-height: 1;
+}
+
+.smallShelf {
+  flex: 0 1 24em;
+  min-width: 0;
+}
+
+.half {
+  flex-basis: 12em;
+}
+
+.showed {
+  font-size: max(17px, calc(var(--u) * 1.2));
+}
+
+.showed + .showed,
+.line + .line {
+  margin-top: 0.7em;
+}
+
+.showed b {
+  font-weight: 750;
+}
+
+.also {
+  margin-bottom: 0.2em;
+  font-size: max(17px, calc(var(--u) * 1.2));
+  font-weight: 600;
+}
+
+.better {
+  font: 700 max(18px, calc(var(--u) * 1.5)) / 1.26 var(--shop);
+  color: var(--cobalt);
+}
+
+.table tr:first-child .better {
+  font-size: calc(var(--u) * 1.95);
+}
+
+.keep {
+  font-size: max(17px, calc(var(--u) * 1.2));
+  font-weight: 600;
+}
+
+.empty {
+  max-width: 34em;
+  padding: 1.2em 1.4em;
+  border-radius: 14px;
+  background: #fff;
+  font-size: max(18px, calc(var(--u) * 1.4));
+}
+
+.cause {
+  max-width: 62em;
+  margin-top: calc(var(--u) * 1.2);
+}
+
+.cause b {
+  font-weight: 750;
+}
+
+@media (max-width: 940px), (max-height: 460px) {
+  .strip {
+    height: 116px;
+  }
+
+  .body {
+    padding: 12px 16px 28px;
+  }
+
+  .top {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+    margin: 10px 0 20px;
+  }
+
+  .top h1 {
+    font-size: 29px;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  .table,
+  .table tbody,
+  .table tr,
+  .table td {
+    display: block;
+    width: auto;
+    margin: 0;
+  }
+
+  .table thead {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+
+  .table tr {
+    padding: 16px 0 4px;
+  }
+
+  .table tbody tr:first-child {
+    margin: 0 -16px;
+    padding: 16px 16px 4px;
+    background: #fff;
+  }
+
+  .table td,
+  .table tbody tr:first-child td {
+    padding: 0 0 14px;
+    border-radius: 0 !important;
+  }
+
+  .table td::before {
+    content: attr(data-title);
+    display: block;
+    margin-bottom: 3px;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--muted);
+  }
+
+  .quote {
+    font-size: 21px;
+  }
+
+  .quote[data-size='small'],
+  .quote[data-size='smaller'] {
+    font-size: 18px;
+  }
+
+  .quote[data-size='tiny'] {
+    font-size: 17px;
+  }
+
+  .table tr:first-child .quote[data-size='small'] {
+    font-size: 20px;
+  }
+
+  .table tr:first-child .quote[data-size='large'] {
+    font-size: 29px;
+  }
+
+  .table tr:first-child .quote[data-size='medium'] {
+    font-size: 23px;
+  }
+
+  .better {
+    font-size: 19px;
+  }
+
+  .table tr:first-child .better {
+    font-size: 22px;
+  }
+}

@@ -1,0 +1,15 @@
+node_modules/
+.next/
+out/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+
+# Secrets: never commit
+.env
+.env.*
+!.env.example
+
+.vercel/
+.claude/settings.local.json
+.DS_Store

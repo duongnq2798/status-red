@@ -1,0 +1,24 @@
+/* Set --match-height to change the size. */
+.matches { display: inline-flex; gap: 5px; vertical-align: middle; }
+.matches svg { height: var(--match-height, max(30px, min(2.5vw, 4vh))); aspect-ratio: 14 / 40; overflow: visible; fill: none; stroke-linecap: round; stroke-width: 4.4; }
+.stick { stroke: #c89a55; }
+.head { fill: #e32b4a; }
+.none { fill: #8fa5a3; }
+.ash { stroke: #6e6a66; }
+.char { stroke: #1d1b1b; }
+.spent { fill: #1d1b1b; }
+
+.fire { opacity: 0; transform-box: fill-box; transform-origin: 50% 100%; animation: flare 1.1s ease-in; }
+@keyframes flare {
+  0% { opacity: 1; transform: scale(0.6); }
+  18% { transform: scale(2.1); }
+  65% { opacity: 1; transform: scale(1.3) translateY(3px); }
+  100% { opacity: 0; transform: scale(0.2) translateY(6px); }
+}
+.burning { transform-origin: 50% 100%; animation: jolt 0.5s ease-out; }
+@keyframes jolt {
+  0% { transform: scale(1.45) rotate(-9deg); }
+  40% { transform: scale(1.2) rotate(6deg); }
+  100% { transform: none; }
+}
+.matches[data-still] * { animation: none; }

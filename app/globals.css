@@ -1,0 +1,102 @@
+:root {
+  --petrol: #0c4046;
+  --rail: #072c31;
+  --red: #b00f2e;
+  --rose: #ffb3bf;
+  --counter: #f1f5f4;
+  --key: #d9e4e2;
+  --key-edge: #a9bfbb;
+  --ink: #0b2a2e;
+  --muted: #45605f;
+  --cobalt: #1e3fd0;
+  --cobalt-edge: #142c96;
+  --flame: #ffe07a;
+  --leaf: #0a6846;
+
+  /* One unit holds the whole composition from 1280 x 720 upwards. */
+  --u: min(1vw, 1.6vh);
+  --pad: calc(var(--u) * 3);
+  --text: max(16px, calc(var(--u) * 1.12));
+
+  --shop: var(--font-shop), Georgia, serif;
+  --tool: var(--font-tool), 'Segoe UI', sans-serif;
+}
+
+/* A small screen, or a large one zoomed in: everything stacked, in fixed sizes. The same line stands in every style sheet. */
+@media (max-width: 940px), (max-height: 460px) {
+  :root {
+    --u: 8px;
+    --pad: 16px;
+    --text: 16px;
+  }
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+html {
+  height: 100%;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  min-height: 100%;
+  font-family: var(--tool);
+  font-size: var(--text);
+  line-height: 1.4;
+  color: var(--ink);
+  background: var(--petrol);
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  border: 0;
+  background: none;
+  text-align: left;
+}
+
+a {
+  color: inherit;
+}
+
+ol,
+ul {
+  list-style: none;
+  padding: 0;
+}
+
+:focus-visible {
+  outline: 3px solid var(--cobalt);
+  outline-offset: 3px;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* Changes are instant unless motion is allowed (see components/ui/use-motion.ts). */
+:root:not([data-motion='on']) *,
+:root:not([data-motion='on']) *::before,
+:root:not([data-motion='on']) *::after {
+  transition: none !important;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

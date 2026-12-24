@@ -1,0 +1,17 @@
+# Secrets: set them in the Vercel project, never upload them
+.env
+.env.*
+
+# Not part of the running game
+.claude
+.git
+.next
+node_modules
+coverage
+docs
+scripts
+tests
+*.tsbuildinfo
+AGENTS.md
+CLAUDE.md
+STRATEGY.md

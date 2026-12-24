@@ -1,0 +1,95 @@
+/* Quiet buttons on the wall. They take the wall's own text colour. */
+.ghost {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 14px;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  background: rgb(0 20 24 / 0.36);
+  transition: background 0.15s;
+}
+
+.ghost:hover {
+  background: rgb(0 20 24 / 0.62);
+}
+
+[data-bright='true'] .ghost {
+  background: rgb(11 42 46 / 0.12);
+}
+
+[data-bright='true'] .ghost:hover {
+  background: rgb(11 42 46 / 0.24);
+}
+
+.ghostIcon {
+  width: 20px;
+  height: 20px;
+}
+
+/* The main action, and its quiet neighbour. */
+.primary,
+.secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 10px 22px;
+  border-radius: 10px;
+  font-size: max(17px, calc(var(--u) * 1.2));
+  font-weight: 650;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    transform 0.07s,
+    box-shadow 0.07s,
+    background 0.15s;
+}
+
+.primary {
+  background: var(--cobalt);
+  color: #fff;
+  box-shadow: 0 4px 0 var(--cobalt-edge);
+}
+
+.primary:hover {
+  background: #2b4ee6;
+}
+
+.secondary {
+  background: var(--key);
+  color: var(--ink);
+  box-shadow: 0 4px 0 var(--key-edge);
+}
+
+.secondary:hover {
+  background: #cbdad7;
+}
+
+.primary:active,
+.secondary:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--cobalt-edge);
+}
+
+.narrowOnly {
+  display: none;
+}
+
+@media (max-width: 940px), (max-height: 460px) {
+  .wideOnly {
+    display: none;
+  }
+
+  .narrowOnly {
+    display: inline;
+  }
+
+  .ghost {
+    padding: 8px 12px;
+  }
+}

@@ -1,0 +1,147 @@
+.page {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+.room {
+  position: relative;
+  flex: 1 1 0;
+  min-height: calc(var(--u) * 34);
+  overflow: hidden;
+  color: #fff;
+}
+
+.room :focus-visible {
+  outline-color: #fff;
+}
+
+.scene {
+  position: absolute;
+  inset: 0;
+}
+
+.bar {
+  position: absolute;
+  z-index: 5;
+  left: var(--pad);
+  top: calc(var(--u) * 1.6);
+}
+
+.bar a {
+  text-decoration: none;
+}
+
+.words {
+  position: absolute;
+  z-index: 4;
+  left: var(--pad);
+  right: var(--pad);
+  top: calc(var(--u) * 7);
+}
+
+.words h1 {
+  font: 700 calc(var(--u) * 5) / 1.04 var(--shop);
+  letter-spacing: -0.022em;
+}
+
+.words p {
+  max-width: 34em;
+  text-wrap: balance;
+  margin-top: 0.8em;
+  font-size: max(17px, calc(var(--u) * 1.4));
+  font-weight: 500;
+}
+
+.counter {
+  flex: none;
+  padding: calc(var(--u) * 2.2) var(--pad) calc(var(--u) * 3);
+  background: var(--counter);
+}
+
+.form {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  align-items: start;
+  gap: calc(var(--u) * 1.2) calc(var(--u) * 3);
+}
+
+.code b {
+  display: block;
+  font-size: max(17px, calc(var(--u) * 1.3));
+}
+
+.code input {
+  width: 100%;
+  height: 54px;
+  margin: 6px 0;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 6px;
+  background: #fff;
+  box-shadow: inset 0 -3px 0 var(--ink);
+  font-size: 20px;
+  font-weight: 650;
+}
+
+.microphone {
+  display: flex;
+  gap: 16px;
+  padding-top: 4px;
+  font-size: max(17px, calc(var(--u) * 1.25));
+}
+
+.microphoneIcon {
+  flex: none;
+  width: 30px;
+  height: 36px;
+}
+
+.actions {
+  display: flex;
+  gap: 10px;
+  padding-top: calc(17px + 0.9em);
+}
+
+.actions button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.error {
+  grid-column: 1 / -1;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: var(--red);
+  color: #fff;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+@media (max-width: 940px), (max-height: 460px) {
+  .room {
+    min-height: 400px;
+  }
+
+  .bar {
+    top: 10px;
+  }
+
+  .words {
+    top: 72px;
+  }
+
+  .words h1 {
+    font-size: 36px;
+  }
+
+  .form {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+
+  .actions {
+    flex-wrap: wrap;
+    padding-top: 0;
+  }
+}

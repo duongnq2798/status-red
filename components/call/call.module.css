@@ -1,0 +1,1294 @@
+/* ---------- The room above, the counter in front ---------- */
+.call {
+  position: relative;
+  --stats: max(46px, calc(var(--u) * 5.2));
+  /* Never so low that a key or the answer box is cut off; then the page scrolls. */
+  --counter-height: max(240px, calc(var(--u) * 24));
+  --slide: 0.62s cubic-bezier(0.3, 0.9, 0.25, 1);
+  height: 100dvh;
+  min-height: calc(var(--u) * 36 + var(--counter-height));
+  display: flex;
+  flex-direction: column;
+}
+
+.room {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: hidden;
+  color: #fff;
+}
+
+
+.room :focus-visible {
+  outline-color: currentColor;
+}
+
+.scene {
+  position: absolute;
+  inset: 0;
+}
+
+.counter {
+  position: relative;
+  z-index: 6;
+  flex: none;
+  height: var(--counter-height);
+  overflow: hidden;
+  background: var(--counter);
+  transition: height var(--slide);
+}
+
+.call[data-stage='true'] {
+  min-height: 0;
+}
+
+.call[data-stage='true'] .counter {
+  height: var(--stats);
+}
+
+/* ---------- Bar on the wall ---------- */
+.bar {
+  position: absolute;
+  z-index: 5;
+  left: var(--pad);
+  right: var(--pad);
+  top: calc(var(--u) * 1.6);
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  min-height: 44px;
+}
+
+.who {
+  display: flex;
+  align-items: baseline;
+  gap: 0.7em;
+  margin-right: auto;
+}
+
+.who time {
+  min-width: 2.5em;
+  font-weight: 700;
+}
+
+/* In the big moment only what is true of the picture stays: that this is a scripted example. */
+.call[data-stage='true'] .who:not([data-mode='watch']) .role {
+  visibility: hidden;
+}
+
+.barButtons {
+  display: flex;
+  gap: 8px;
+  transition:
+    opacity 0.25s,
+    visibility 0.25s;
+}
+
+[data-bright='true'] .barButtons {
+  color: var(--ink);
+}
+
+.barButtons[data-hidden='true'] {
+  opacity: 0;
+  visibility: hidden;
+}
+
+/* Once the call is over, in the place of the buttons above. */
+.ending {
+  position: absolute;
+  z-index: 7;
+  top: calc(var(--u) * 1.6);
+  right: var(--pad);
+  display: flex;
+  gap: 10px;
+}
+
+.transcript {
+  position: fixed;
+  inset: auto;
+  top: calc(var(--u) * 1.6 + 52px);
+  right: var(--pad);
+  width: min(460px, calc(100vw - 32px));
+  max-height: 62vh;
+  overflow: auto;
+  padding: 20px 24px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--counter);
+  color: var(--ink);
+}
+
+.transcript h2 {
+  font: 700 22px var(--shop);
+}
+
+.transcript p {
+  margin-top: 12px;
+  font-size: 17px;
+}
+
+.transcript b {
+  display: block;
+  font-size: 16px;
+}
+
+/* ---------- What is said ---------- */
+
+/* Everything on the wall is written twice, in white and in ink. The circle is the light, sent by the painter with every
+   picture: ink shows inside it, white outside, so each letter can be read while the light passes behind it. */
+.layer {
+  position: absolute;
+  z-index: 4;
+  inset: 0;
+  pointer-events: none;
+  mask: radial-gradient(circle at var(--ink-at, 0 0), transparent var(--ink-to, 0px), #000 0);
+}
+
+.layer[data-color='ink'] {
+  color: var(--ink);
+  mask-image: radial-gradient(circle at var(--ink-at, 0 0), #000 var(--ink-to, 0px), transparent 0);
+}
+
+.words {
+  position: absolute;
+  left: var(--pad);
+  right: calc(var(--u) * 21);
+  top: calc(var(--u) * 6.2);
+}
+
+.speaker {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  margin-bottom: 0.15em;
+  font-size: max(16px, calc(var(--u) * 1.15));
+  font-weight: 650;
+}
+
+
+.dana,
+.paying {
+  margin-top: calc(var(--u) * 1.1);
+}
+
+.dana:first-child {
+  margin-top: 0;
+}
+
+/* Two voices: the player in the plain face, Dana in the slab. */
+.youSay {
+  width: fit-content;
+  max-width: 100%;
+  font-size: calc(var(--u) * 4.6);
+  font-weight: 750;
+  line-height: 1.06;
+  letter-spacing: -0.022em;
+  text-wrap: balance;
+  color: var(--flame);
+  overflow-wrap: anywhere;
+}
+
+.layer[data-color='ink'] .youSay {
+  color: inherit;
+}
+
+.youSay[data-size='medium'] {
+  font-size: calc(var(--u) * 2.9);
+}
+
+/* A speech is cut on the wall; the transcript has all of it. */
+.youSay[data-size='small'] {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: calc(var(--u) * 2.1);
+  line-height: 1.16;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.words[data-much='true'] .youSay[data-size='small'] {
+  -webkit-line-clamp: 2;
+}
+
+/* Dimmed, but still 3:1 on the red wall. */
+.you[data-spent='true'] .youSay {
+  opacity: 0.7;
+}
+
+.danaSay {
+  font-family: var(--shop);
+  font-size: calc(var(--u) * 4.2);
+  font-weight: 700;
+  line-height: 1.07;
+  letter-spacing: -0.018em;
+  text-wrap: balance;
+}
+
+.danaSay[data-size='medium'] {
+  font-size: calc(var(--u) * 3.5);
+}
+
+.danaSay[data-size='line'] {
+  font-size: calc(var(--u) * 3.1);
+}
+
+.danaSay[data-size='small'] {
+  font-size: calc(var(--u) * 2.6);
+}
+
+.danaSay[data-size='tiny'] {
+  font-size: calc(var(--u) * 2.1);
+  line-height: 1.16;
+}
+
+.danaSay[data-alone] {
+  font-size: calc(var(--u) * 3.9);
+}
+
+.bars {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 0.8em;
+}
+
+.bars i {
+  width: 4px;
+  height: 35%;
+  border-radius: 2px;
+  background: currentColor;
+}
+
+/* ---------- The big moment ---------- */
+.call[data-stage='true'] .words {
+  top: calc(var(--u) * 5.2);
+}
+
+/* Who says what must be readable in a small video as well. */
+.call[data-stage='true'] .speaker {
+  margin-bottom: 0;
+  font-size: calc(var(--u) * 2.5);
+  line-height: 1.2;
+}
+
+.call[data-stage='true'] .dana {
+  margin-top: calc(var(--u) * 0.7);
+}
+
+.call[data-stage='true'] .youSay {
+  font-size: calc(var(--u) * 7);
+  line-height: 1;
+}
+
+.call[data-stage='true'] .youSay[data-size='medium'] {
+  font-size: calc(var(--u) * 3.6);
+  line-height: 1.06;
+}
+
+.call[data-stage='true'] .youSay[data-size='small'] {
+  font-size: calc(var(--u) * 2.7);
+  line-height: 1.12;
+  -webkit-line-clamp: 2;
+}
+
+.paying {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  font-size: calc(var(--u) * 3.4);
+  font-weight: 650;
+}
+
+.bigSay {
+  /* --ems is the widest line and --rows their number, measured where they are drawn; the box is 24 units narrower than the page. */
+  font-family: var(--shop);
+  font-size: max(
+    calc(var(--u) * 5.2),
+    min(calc(var(--u) * 13.4), calc((100vw - var(--u) * 24.4) / var(--ems, 10)), calc(var(--u) * var(--height, 25.6) / var(--rows, 2) / var(--leading, 0.96)))
+  );
+  font-weight: 700;
+  line-height: var(--leading, 0.96);
+  /* Any looser, and a hairline of red shows between the feet of "i" and "l". */
+  letter-spacing: -0.037em;
+  text-wrap: balance;
+}
+
+/* The same for "h" and "r" in "It went through." */
+.call[data-beat='won'] .bigSay {
+  letter-spacing: -0.042em;
+}
+
+/* Two lines above leave less room for hers. */
+.you:has([data-size='medium'], [data-size='small']) + .dana .bigSay {
+  --height: 22;
+}
+
+/* So does what she adds below. */
+.dana .bigSay:has(+ .alsoSay),
+.you + .dana .bigSay:has(+ .alsoSay) {
+  --height: 16;
+}
+
+.bigSay span {
+  display: block;
+  width: fit-content;
+  transform-origin: 0 60%;
+}
+
+/* What she adds to the news. */
+.alsoSay {
+  margin-top: calc(var(--u) * 1.3);
+  font: 700 calc(var(--u) * 3.3) / 1.1 var(--shop);
+  letter-spacing: -0.018em;
+  text-wrap: balance;
+}
+
+.call[data-beat='won'] .alsoSay {
+  font-size: calc(var(--u) * 4.4);
+}
+
+:is(.bigSay, .alsoSay) span[data-said='false'] {
+  visibility: hidden;
+}
+
+/* ---------- Numbers under the shelf ---------- */
+.stats {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 2.4);
+  height: var(--stats);
+  padding: 0 var(--pad);
+  font-size: max(16px, calc(var(--u) * 1.2));
+  white-space: nowrap;
+}
+
+.count {
+  margin-right: auto;
+  font-size: max(18px, calc(var(--u) * 1.75));
+  font-weight: 600;
+}
+
+.count b {
+  margin-right: 0.12em;
+  font: 700 calc(var(--u) * 3.3) / 1 var(--shop);
+}
+
+.short {
+  display: none;
+}
+
+/* In the big moment the row says two things, large: what the shelf shows, and what it cost. */
+.call[data-stage='true'] .stat {
+  display: none;
+}
+
+.call[data-stage='true'] .trust {
+  --match-height: calc(var(--u) * 4);
+  font-size: calc(var(--u) * 1.95);
+}
+
+.stat b,
+.trust b {
+  margin-left: 0.35em;
+  font-size: 1.3em;
+  font-weight: 750;
+}
+
+.trust {
+  display: flex;
+  align-items: center;
+}
+
+.matches {
+  display: inline-flex;
+  margin: 0 0.1em 0 0.7em;
+}
+
+.down {
+  margin-left: 0.5em;
+  font-weight: 750;
+  color: var(--red);
+}
+
+/* ---------- Tools, output, answer ---------- */
+.panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1.14fr) minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: calc(var(--u) * 2.2);
+  height: calc(var(--counter-height) - var(--stats));
+  padding: 0 var(--pad) calc(var(--u) * 1.7);
+  transition: opacity 0.25s;
+}
+
+/* Visible again at once, so that whoever was typing gets the box back. */
+.call[data-stage='true'] .panel {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.25s,
+    visibility 0.25s;
+}
+
+.panel h2 {
+  margin-bottom: calc(var(--u) * 0.5);
+  font-size: max(17px, calc(var(--u) * 1.3));
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.tools,
+.output,
+.answerArea,
+.answer {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.toolsHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.shortcut {
+  font-size: 16px;
+  color: var(--muted);
+  white-space: nowrap;
+  visibility: hidden;
+}
+
+.panel:has(textarea:focus) .shortcut {
+  visibility: visible;
+}
+
+.keys {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-auto-rows: 1fr;
+  gap: calc(var(--u) * 0.85) calc(var(--u) * 0.7);
+}
+
+.key {
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-content: center;
+  align-items: center;
+  gap: calc(var(--u) * 0.35) calc(var(--u) * 0.55);
+  /* Narrower on small screens, where the line under the name needs the room. */
+  padding: 0 calc(var(--u) * 1.6 - 10px);
+  border-radius: 10px;
+  background: var(--key);
+  box-shadow:
+    0 5px 0 var(--key-edge),
+    inset 0 1px 0 rgb(255 255 255 / 0.7);
+  transition:
+    transform 0.07s,
+    box-shadow 0.07s,
+    background 0.14s;
+}
+
+.key:hover {
+  background: #cbdad7;
+}
+
+.key:active:not([aria-disabled='true']),
+.key[data-pressed='true'] {
+  transform: translateY(5px);
+  background: #bccfcb;
+  box-shadow: 0 0 0 var(--key-edge);
+}
+
+.key[aria-disabled='true'] {
+  cursor: default;
+}
+
+.key[aria-disabled='true']:not([data-running='true'], [data-pressed='true']) {
+  background: #e4ecea;
+  color: #4c6669;
+  box-shadow: 0 5px 0 #c3d2cf;
+}
+
+.key[data-running='true'] {
+  transform: translateY(3px);
+  background: #38507f;
+  color: #fff;
+  box-shadow: 0 2px 0 var(--ink);
+}
+
+.fill {
+  position: absolute;
+  inset: 0;
+  background: var(--cobalt);
+  transform-origin: 0 0;
+}
+
+.key > :not(.fill, .digit) {
+  position: relative;
+}
+
+.keyIcon {
+  width: calc(var(--u) * 1.9);
+  height: calc(var(--u) * 1.9);
+}
+
+.key b {
+  font-size: max(17px, calc(var(--u) * 1.32));
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.key > span {
+  grid-column: 1 / -1;
+  font-size: 16px;
+  line-height: 1.22;
+}
+
+.digit {
+  position: absolute;
+  top: 0.35em;
+  right: 0.6em;
+  font: 600 16px var(--tool);
+}
+
+.output ol {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  outline-offset: -3px;
+  /* What does not fit fades out, so that nobody takes the last visible line for the end. */
+  padding-bottom: 20px;
+  mask-image: linear-gradient(#000 calc(100% - 24px), transparent);
+}
+
+.nothing {
+  font-size: max(17px, calc(var(--u) * 1.3));
+}
+
+.result {
+  font-size: 16px;
+  line-height: 1.32;
+}
+
+.result + .result {
+  margin-top: calc(var(--u) * 0.7);
+  color: var(--muted);
+}
+
+.result:first-child {
+  font-size: max(16px, calc(var(--u) * 1.16));
+}
+
+.resultHead {
+  font-weight: 700;
+}
+
+.resultHead time {
+  margin-right: 0.35em;
+}
+
+.printed {
+  display: flex;
+  gap: 0.7em;
+  text-wrap: pretty;
+}
+
+.printed time {
+  flex: 0 0 6.2em;
+  color: var(--muted);
+}
+
+.printed i {
+  font-style: normal;
+  color: var(--muted);
+}
+
+/* One or two lines after a repair or a test: they can be large. */
+.result:first-child .printed:not(:has(time)) {
+  font-size: max(17px, calc(var(--u) * 1.32));
+  font-weight: 600;
+}
+
+.printed[data-tone='bad'] {
+  color: var(--red);
+  font-weight: 650;
+}
+
+.result:first-child .printed[data-tone='bad'] > span {
+  font-size: max(17px, calc(var(--u) * 1.32));
+}
+
+.printed[data-tone='good'] {
+  color: var(--leaf);
+  font-weight: 650;
+}
+
+.printedMark {
+  width: 0.95em;
+  height: 0.95em;
+  margin-right: 0.35em;
+  vertical-align: -0.12em;
+}
+
+.answer {
+  flex: 1;
+  gap: calc(var(--u) * 0.75);
+}
+
+.answer h2 {
+  margin-bottom: 0;
+}
+
+/* Dana's last line, for windows that cannot show the wall beside the box. */
+.heard {
+  display: none;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.yesNo {
+  flex: 1.35;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: calc(var(--u) * 0.7);
+  padding-bottom: 5px;
+}
+
+.answerKey {
+  padding: 0 calc(var(--u) * 1.3);
+  border-radius: 10px;
+  background: var(--ink);
+  color: #fff;
+  font-size: max(20px, calc(var(--u) * 1.8));
+  font-weight: 700;
+  box-shadow: 0 5px 0 #000;
+  transition:
+    transform 0.07s,
+    box-shadow 0.07s,
+    background 0.14s;
+}
+
+.answerKey:hover {
+  background: #1c4d53;
+}
+
+.answerKey:active,
+.answerKey[data-pressed='true'] {
+  transform: translateY(5px);
+  background: #1c4d53;
+  box-shadow: 0 0 0 #000;
+}
+
+/* A sheet to write on. */
+.sheet {
+  flex: 1;
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  min-height: 0;
+  padding: 6px;
+  border-radius: 6px;
+  background: #fff;
+  box-shadow: inset 0 -3px 0 var(--ink);
+}
+
+.sheet:focus-within,
+.sheet[data-typing='true'] {
+  box-shadow:
+    inset 0 -3px 0 var(--cobalt),
+    0 0 0 3px var(--cobalt);
+}
+
+.sheet textarea {
+  flex: 1;
+  align-self: stretch;
+  min-width: 0;
+  padding: 6px 10px;
+  border: 0;
+  outline: 0;
+  resize: none;
+  background: none;
+  font-size: max(18px, calc(var(--u) * 1.45));
+  font-weight: 600;
+  line-height: 1.28;
+}
+
+.sheet textarea::placeholder {
+  color: #587170;
+  font-weight: 450;
+  opacity: 1;
+}
+
+.send {
+  display: grid;
+  place-items: center;
+  height: max(44px, calc(var(--u) * 3.4));
+  padding: 0 18px;
+  border-radius: 8px;
+  background: var(--cobalt);
+  color: #fff;
+  font-size: max(17px, calc(var(--u) * 1.2));
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: 0 -4px 0 var(--cobalt-edge) inset;
+  transition:
+    transform 0.07s,
+    background 0.14s;
+}
+
+.send:hover {
+  background: #2b4ee6;
+}
+
+.send:active,
+.send[data-pressed='true'] {
+  transform: translateY(3px);
+  background: var(--cobalt-edge);
+}
+
+.send[aria-disabled='true'] {
+  background: var(--key);
+  color: #4c6669;
+  box-shadow: 0 -4px 0 var(--key-edge) inset;
+  cursor: default;
+}
+
+.starters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.starters button {
+  min-height: 36px;
+  padding: 5px 12px;
+  border-radius: 18px 18px 18px 4px;
+  background: var(--key);
+  font-size: 16px;
+  font-weight: 550;
+  transition: background 0.14s;
+}
+
+.starters button:hover {
+  background: #c2d3d0;
+}
+
+.scripted {
+  font-size: max(16px, calc(var(--u) * 1.15));
+}
+
+.scripted a {
+  font-weight: 700;
+  color: var(--cobalt);
+}
+
+.voice {
+  flex: 1;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-content: center;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 10px 20px;
+  border-radius: 40px;
+  background: var(--ink);
+  color: #fff;
+  font-size: max(18px, calc(var(--u) * 1.4));
+  font-weight: 650;
+}
+
+.voice[data-muted='true'] {
+  background: #5b6f70;
+}
+
+.voiceIcon {
+  grid-row: 1 / 3;
+  width: 30px;
+  height: 34px;
+}
+
+.level {
+  height: 8px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: rgb(255 255 255 / 0.22);
+}
+
+.level i {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  background: var(--flame);
+  transform-origin: 0 0;
+}
+
+.voiceButtons {
+  display: flex;
+  gap: 10px;
+  padding-bottom: 4px;
+}
+
+.voiceButtons button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.error {
+  margin-top: 8px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--red);
+  color: #fff;
+  font-weight: 600;
+}
+
+/* ---------- Motion ---------- */
+:global(:root[data-motion='on']) .bars i {
+  animation: talk 0.45s ease-in-out infinite alternate;
+}
+
+.bars i:nth-child(2) {
+  animation-delay: -0.2s !important;
+}
+
+.bars i:nth-child(3) {
+  animation-delay: -0.35s !important;
+}
+
+.bars i:nth-child(4) {
+  animation-delay: -0.1s !important;
+}
+
+:global(:root[data-motion='on']) .youSay,
+:global(:root[data-motion='on']) .danaSay {
+  transition:
+    font-size 0.45s cubic-bezier(0.3, 0.9, 0.25, 1),
+    opacity 0.3s;
+}
+
+:global(:root[data-motion='on']) .bigSay span[data-said='true'] {
+  animation: land 0.3s cubic-bezier(0.2, 1.3, 0.4, 1) both;
+}
+
+:global(:root[data-motion='on']) .alsoSay span[data-said='true'] {
+  animation: appear 0.3s ease-out;
+}
+
+:global(:root[data-motion='on']) .call:is([data-beat='failed'], [data-beat='hung_up']) .you[data-spent='true'] {
+  animation: knocked 0.42s ease-out;
+}
+
+:global(:root[data-motion='on']) .fill {
+  transition: transform 0.09s linear;
+}
+
+@keyframes talk {
+  to {
+    height: 100%;
+  }
+}
+
+/* From the first picture on, both are strong enough to read on red and on rose. */
+@keyframes land {
+  from {
+    opacity: 0.7;
+    transform: scale(1.18) translateY(-0.08em);
+  }
+  60% {
+    opacity: 1;
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0.7;
+  }
+}
+
+@keyframes knocked {
+  25% {
+    transform: translate(calc(var(--u) * -0.5), calc(var(--u) * -1.3)) rotate(-1.4deg);
+  }
+  60% {
+    transform: translate(calc(var(--u) * 0.2), calc(var(--u) * 0.2)) rotate(0.4deg);
+  }
+}
+
+/* ---------- A narrow window ---------- */
+@media (max-width: 1180px) {
+  .stats {
+    gap: 16px;
+    font-size: 16px;
+  }
+
+  .long {
+    display: none;
+  }
+
+  .short {
+    display: inline;
+  }
+
+  .key {
+    padding: 0 7px;
+    column-gap: 6px;
+  }
+
+  .key b {
+    font-size: 16px;
+    letter-spacing: -0.01em;
+  }
+
+  .keyIcon {
+    width: 16px;
+    height: 16px;
+  }
+
+  .digit,
+  .shortcut {
+    display: none;
+  }
+
+  .answerKey {
+    padding: 0 12px;
+    font-size: 18px;
+  }
+
+  .sheet textarea {
+    padding: 4px 6px;
+    font-size: 17px;
+  }
+
+  .send {
+    padding: 0 12px;
+  }
+}
+
+/* ---------- Phone ---------- */
+@media (max-width: 940px), (max-height: 460px) {
+  .call {
+    height: auto;
+    min-height: 100dvh;
+  }
+
+  .call[data-stage='true'] {
+    height: 100dvh;
+  }
+
+  .room {
+    min-height: 356px;
+  }
+
+  .counter,
+  .call[data-stage='true'] .counter {
+    height: auto;
+  }
+
+  .bar {
+    top: 8px;
+  }
+
+  .who {
+    flex-direction: column;
+    gap: 0;
+    line-height: 1.3;
+    white-space: nowrap;
+  }
+
+  .who:not([data-mode='watch']) .role,
+  .who[data-mode='watch'] b {
+    display: none;
+  }
+
+  .call:not([data-stage='true']) .words {
+    right: var(--pad);
+  }
+
+  .long {
+    display: none;
+  }
+
+  .short {
+    display: inline;
+  }
+
+  .words,
+  .call[data-stage='true'] .words {
+    top: 60px;
+    right: var(--pad);
+  }
+
+  .youSay {
+    font-size: 32px;
+  }
+
+  .youSay[data-size='medium'] {
+    font-size: 23px;
+  }
+
+  .youSay[data-size='small'] {
+    font-size: 17px;
+    -webkit-line-clamp: 2;
+  }
+
+  .danaSay,
+  .danaSay[data-alone] {
+    font-size: 29px;
+  }
+
+  .danaSay:is([data-size='medium'], [data-size='line']) {
+    font-size: 20px;
+  }
+
+  .danaSay[data-size='small'] {
+    font-size: 18px;
+  }
+
+  .danaSay[data-size='tiny'] {
+    font-size: 16px;
+  }
+
+  .danaSay[data-alone][data-size='medium'] {
+    font-size: 24px;
+  }
+
+  .call[data-stage='true'] .youSay {
+    font-size: 44px;
+  }
+
+  .call[data-stage='true'] .youSay[data-size='medium'] {
+    font-size: 27px;
+  }
+
+  .call[data-stage='true'] .youSay[data-size='small'] {
+    font-size: 20px;
+  }
+
+  .call[data-stage='true'] .speaker {
+    margin-bottom: 0.15em;
+    font-size: 18px;
+  }
+
+  .paying {
+    margin-top: 14px;
+    font-size: 24px;
+  }
+
+  .bigSay {
+    font-size: max(32px, min(15.5vw, calc((100vw - 34px) / var(--ems, 10))));
+  }
+
+  .alsoSay,
+  .call[data-beat='won'] .alsoSay {
+    margin-top: 12px;
+    font-size: 24px;
+  }
+
+  .stats {
+    height: auto;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 6px 12px;
+    padding: 10px 16px 8px;
+  }
+
+  .count {
+    width: 100%;
+    font-size: 18px;
+  }
+
+  .count b {
+    font-size: 26px;
+  }
+
+  .stat,
+  .call[data-stage='true'] .stat {
+    display: flex;
+    flex-direction: column-reverse;
+    line-height: 1.2;
+  }
+
+  .call[data-stage='true'] .trust {
+    --match-height: 26px;
+    font-size: 16px;
+  }
+
+  .stat b,
+  .trust b {
+    margin-left: 0;
+    font-size: 20px;
+  }
+
+  .trust {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: 8px;
+    line-height: 1.2;
+  }
+
+  .trust > span:first-child {
+    grid-row: 2;
+  }
+
+  .matches {
+    --match-height: 26px;
+    margin: 0;
+  }
+
+  .matches > * {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .down {
+    grid-area: 2 / 2;
+    margin-left: 0;
+  }
+
+  .ending {
+    position: static;
+    padding: 0 16px 16px;
+    background: var(--counter);
+  }
+
+  .ending button {
+    flex: 1;
+    padding: 10px;
+  }
+
+  .panel {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    height: auto;
+    padding: 2px 16px 18px;
+  }
+
+  /* Her question comes first, or its two keys would be below the edge of the screen. So does the box for whoever came back to answer again. */
+  .answerArea[data-first='true'],
+  .answerArea:has([data-asking='true']) {
+    order: -1;
+  }
+
+  /* As long as nothing was printed, the box comes before the empty place for it, or it would be cut off below. */
+  .output:has(.nothing) {
+    order: 1;
+  }
+
+  .call[data-stage='true'] .panel {
+    display: none;
+  }
+
+  .panel h2 {
+    margin-bottom: 6px;
+    font-size: 17px;
+  }
+
+  .key {
+    min-height: 60px;
+    padding: 4px 10px;
+    column-gap: 9px;
+    row-gap: 2px;
+  }
+
+  .key b {
+    font-size: 17px;
+  }
+
+  .keys {
+    gap: 10px 8px;
+  }
+
+  .keyIcon {
+    width: 22px;
+    height: 22px;
+  }
+
+  .output ol {
+    max-height: 112px;
+  }
+
+  .answer {
+    gap: 9px;
+  }
+
+  .answerKey {
+    min-height: 56px;
+    font-size: 20px;
+  }
+
+  .starters {
+    gap: 8px;
+  }
+
+  .starters button {
+    min-height: 44px;
+    border-radius: 22px 22px 22px 4px;
+  }
+
+  .sheet {
+    min-height: 60px;
+  }
+
+  .sheet textarea {
+    padding: 6px 10px;
+    font-size: 18px;
+  }
+
+  .voice {
+    min-height: 76px;
+  }
+}
+
+/* The shop stays in view while the counter scrolls under it, if the window has room for both. */
+@media (max-width: 940px) and (min-height: 540px) {
+  .room {
+    position: sticky;
+    z-index: 7;
+    top: 0;
+  }
+}
+
+/* Otherwise her last line is repeated above the box. */
+@media (max-width: 940px) and (max-height: 539px), (max-height: 460px) {
+  .heard {
+    display: block;
+  }
+}
+
+/* Wide but low, first with the tools beside each other and then stacked: her words must stay above the candles. */
+@media (min-width: 941px) and (min-height: 461px) and (max-height: 560px) {
+  .call:not([data-stage='true']) .words {
+    top: calc(var(--u) * 5.4);
+  }
+
+  .call:not([data-stage='true']) .dana:not(:first-child) {
+    margin-top: calc(var(--u) * 0.5);
+  }
+}
+
+/* The same, where the longest starter sentence fits on one line: the counter is only as high as its keys need, so all of them are on screen. */
+@media (min-width: 1041px) and (min-height: 461px) and (max-height: 560px) {
+  .call {
+    --stats: 42px;
+    --counter-height: 214px;
+  }
+
+  .panel {
+    padding-bottom: 6px;
+  }
+}
+
+@media (min-width: 600px) and (max-width: 940px), (max-height: 460px) {
+  .bigSay {
+    font-size: max(32px, min(9vh, calc((100vw - 34px) / var(--ems, 10))));
+  }
+}

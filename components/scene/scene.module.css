@@ -1,0 +1,304 @@
+/* Registered, so that the painter can read them as pixels and --lit can move. */
+@property --scene-unit { syntax: '<length>'; inherits: true; initial-value: 10px; }
+@property --scene-slot { syntax: '<length>'; inherits: true; initial-value: 40px; }
+@property --scene-candle { syntax: '<length>'; inherits: true; initial-value: 40px; }
+@property --scene-rail { syntax: '<length>'; inherits: true; initial-value: 40px; }
+@property --smoke-top { syntax: '<length>'; inherits: true; initial-value: 0px; }
+@property --lit { syntax: '<number>'; inherits: true; initial-value: 0; }
+
+.scene {
+  --scene-unit: min(1vw, 1.6vh);
+  --left: calc(var(--scene-unit) * 3);
+  /* Room at the right end for Dana's candle. */
+  --right: calc(var(--scene-unit) * 17);
+  --count: 24;
+  --skip: 0;
+  --marks: calc(var(--scene-unit) * 2.5);
+  --lane: max(28px, calc(var(--scene-unit) * 2.3));
+  --lanes: 1;
+  --size: 3;
+  --reach: 1;
+  --slide: 0.46s cubic-bezier(0.25, 0.7, 0.3, 1);
+  /* Smoke has dissolved this far from the top, under the buttons; on a phone, under the words. */
+  --smoke-top: calc(var(--scene-unit) * 5.2);
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+  overflow: hidden;
+  container-type: inline-size;
+  background: #0c4046;
+  transition: background-color 0.5s;
+  pointer-events: none;
+}
+/* The light ends below the sentence under the headline: from its third ring inwards white words are hard to read. */
+.scene[data-layout='landing'] { --right: var(--left); --lane: 0px; --size: 3.6; --reach: 0.92; }
+.scene[data-layout='strip'] { --right: var(--left); --lanes: 1; --reach: 0.6; container-type: size; }
+/* The result hits at once; only the way back is slow. */
+.scene[data-wall='red'] { background: #b00f2e; transition-duration: 0.09s; }
+
+.defs { position: absolute; width: 0; height: 0; }
+
+/* Both canvases hang from the shelf and are as tall as the window, so they need no new size while the tools slide. */
+.light, .smoke { position: absolute; right: 0; bottom: 0; height: 100vh; }
+.light { z-index: 0; width: 100%; }
+.smoke { z-index: 3; width: calc(var(--scene-unit) * 26); }
+.scene[data-layout='strip'] :is(.light, .smoke) { height: 100%; }
+
+/* ---- shelf ---- */
+.shelf {
+  --scene-slot: calc((100cqw - var(--left) - var(--right)) / var(--count));
+  --scene-candle: min(var(--scene-slot), calc(var(--scene-unit) * var(--size)));
+  --scene-rail: calc(var(--marks) + var(--lane) * var(--lanes));
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+/* The strip is as high as the page above the debrief allows. */
+.scene[data-layout='strip'] .shelf { --scene-candle: min(var(--scene-slot), calc((100cqh - var(--scene-rail)) * 0.26)); }
+.rail {
+  position: absolute;
+  inset: auto 0 0;
+  height: var(--scene-rail);
+  background: #072c31;
+  box-shadow: inset 0 2px 0 #3f6b70;
+}
+.row { position: absolute; left: var(--left); right: var(--right); bottom: var(--scene-rail); height: 0; }
+.track {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  transform: translateX(calc(var(--scene-slot) * -1 * (var(--first) + var(--skip))));
+  transition: transform var(--slide);
+  will-change: transform;
+}
+.candle {
+  --body: color-mix(in oklab, var(--wax) calc(42% + 58% * var(--lit)), #6f9698);
+  --b: var(--body);
+  --s: color-mix(in oklab, var(--body) 68%, #052126);
+  --h: color-mix(in oklab, var(--body) 66%, #fff);
+  position: absolute;
+  bottom: 0;
+  left: calc(var(--scene-slot) * var(--at));
+  width: var(--scene-slot);
+  transition: opacity 0.4s;
+}
+.candle > .wax { display: block; width: var(--scene-candle); height: calc(var(--scene-candle) * 200 / 60); margin: 0 auto; overflow: visible; }
+.lit { --lit: 1; }
+.leaving { opacity: 0; }
+@starting-style {
+  .leaving { opacity: 1; }
+}
+
+/* A pale edge keeps a dark candle readable on a dark wall. */
+.rim { opacity: calc(1 - var(--lit)); }
+.rim * { fill: #a9c6c5 !important; stroke: #a9c6c5 !important; stroke-width: 2.6px; }
+.wick { stroke: #1c1a1a; stroke-width: 2; fill: none; stroke-linecap: round; }
+
+.flame {
+  position: absolute;
+  left: calc(50% + var(--scene-candle) * (0.4 / 60 - 0.14));
+  bottom: calc(var(--scene-candle) * (var(--tip) - 1.7) / 60);
+  width: calc(var(--scene-candle) * 0.28);
+  height: calc(var(--scene-candle) * 0.56);
+  transform-origin: 50% 95%;
+  opacity: 0;
+}
+.lit > .flame { opacity: 1; }
+.flicker {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  transform-origin: 50% 95%;
+  animation: flicker 1.7s ease-in-out var(--flicker, 0s) infinite alternate;
+}
+@keyframes flicker {
+  0% { transform: scale(1, 1) skewX(0); }
+  22% { transform: scale(0.96, 1.07) skewX(2deg); }
+  48% { transform: scale(1.04, 0.95) skewX(-2.5deg); }
+  71% { transform: scale(0.97, 1.05) skewX(1.4deg); }
+  100% { transform: scale(1.02, 0.98) skewX(-1deg); }
+}
+
+.mark {
+  position: absolute;
+  top: calc(100% + (var(--marks) - var(--mark)) / 2 + 1px);
+  left: calc(50% - var(--mark) / 2);
+  --mark: calc(var(--scene-unit) * 1.15);
+  width: var(--mark);
+  height: var(--mark);
+  overflow: visible;
+  fill: none;
+  stroke: #ffc2cb;
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.lit > .mark { stroke: #fff; }
+
+/* The next customer: slides in, a match is held to the wick, it does not take. */
+.fresh:not(.lit) { animation: arrive 0.2s ease-out, glimmer 0.42s 0.24s ease-in-out; }
+.fresh:not(.lit) > .flame { animation: spark 0.42s 0.24s ease-in-out; }
+.fresh:not(.lit) > .mark { animation: stamp 0.34s 0.6s cubic-bezier(0.2, 0.8, 0.3, 1) backwards; }
+@keyframes arrive { from { opacity: 0; } }
+@keyframes glimmer { 40% { --lit: 0.7; } }
+@keyframes spark {
+  0% { opacity: 0; transform: scale(0.2); }
+  35% { opacity: 1; transform: scale(1.05); }
+  70% { opacity: 1; transform: scale(0.7); }
+  100% { opacity: 0; transform: scale(0.1); }
+}
+@keyframes stamp { from { opacity: 0; transform: scale(2.4); } }
+
+/* A payment that goes through. */
+.fresh.lit { animation: glow 0.3s ease-out; }
+.fresh.lit > .flame { animation: catch 0.34s cubic-bezier(0.3, 1.8, 0.5, 1); }
+.fresh.lit > .mark { animation: stamp 0.3s cubic-bezier(0.2, 0.8, 0.3, 1); }
+/* Dana's payment went through: every flame leaps up, from her side to the far end. The step is also in the painter. */
+.scene[data-layout='stage'][data-dana='paid'] .lit > .flame { animation: flare 0.6s calc((var(--first) + var(--count) + var(--skip) - var(--at)) * 0.05s) ease-out; }
+@keyframes flare { 35% { transform: scale(1.7); } }
+@keyframes glow { from { --lit: 0; } }
+@keyframes catch { from { opacity: 0; transform: scale(0.1); } }
+
+/* ---- flags on the shelf edge ---- */
+.flags { position: absolute; left: var(--left); right: var(--right); bottom: 0; height: calc(var(--lane) * var(--lanes)); margin: 0; padding: 0; list-style: none; }
+.flag {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: calc(var(--lane) - 5px);
+  width: max-content;
+  transform: translateX(var(--x, 0));
+}
+.flag::before {
+  content: '';
+  position: absolute;
+  left: -1.5px;
+  top: calc((var(--marks) + var(--lower, 0px)) * -1 + 2px);
+  width: 3px;
+  height: calc(var(--marks) + var(--lower, 0px) + 4px);
+  background: var(--flag);
+  transform: translateX(var(--pole, 0));
+}
+.flag[data-away]::before { height: calc(var(--marks) + var(--lower, 0px) - 5px); }
+.flag[data-placed], .flag[data-placed]::before { transition: transform var(--slide); }
+.flag > span {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  padding: 0 0.6em;
+  border-radius: 3px;
+  background: var(--flag);
+  color: #0b2a2e;
+  font-size: max(16px, calc(var(--scene-unit) * 1.15));
+  font-weight: 650;
+  line-height: 1;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.flag[data-kind='tool'] { --flag: #e3eeec; --lower: calc(var(--lane) * (var(--lanes) - 1)); top: var(--lower); }
+.flag[data-kind='you'] { --flag: #ffe07a; }
+.flag { animation: raise 0.3s cubic-bezier(0.2, 0.9, 0.3, 1); }
+@keyframes raise { from { opacity: 0; translate: 0 100%; } }
+
+/* ---- Dana's own candle ---- */
+.dana {
+  --wax: #e32b4a;
+  --body: color-mix(in oklab, var(--wax) calc(64% + 36% * var(--lit)), #6f9698);
+  --b: var(--body);
+  --s: color-mix(in oklab, var(--body) 68%, #052126);
+  --h: color-mix(in oklab, var(--body) 72%, #fff);
+  position: absolute;
+  z-index: 2;
+  right: calc(var(--scene-unit) * 2.5);
+  bottom: 0;
+  height: calc(var(--scene-unit) * 37);
+  aspect-ratio: 200 / 480;
+  transform-origin: 50% 100%;
+  --grow: 0.62s;
+  transition: scale var(--grow) cubic-bezier(0.3, 0.9, 0.25, 1), translate 0.62s cubic-bezier(0.3, 0.9, 0.25, 1), opacity 0.3s, --lit 0.5s;
+}
+.scene:not([data-layout='stage']) .dana { scale: 0.65; }
+.scene .dana[data-state='hidden'] { translate: 0 110%; opacity: 0; visibility: hidden; }
+.dana > .wax { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.dana .wick { stroke-width: 5; }
+.dana .rim * { stroke-width: 5px; }
+.dana > .flame { left: 39.8%; top: -1.9%; bottom: auto; width: 22.4%; height: 18.67%; transition: opacity 0.05s, transform 0.12s ease-in; transform: scale(0.1); }
+.dana:is([data-state='trying'], [data-state='paid']) { --lit: 1; }
+.dana:is([data-state='trying'], [data-state='paid']) > .flame { opacity: 1; transform: none; transition: opacity 0.1s, transform 0.4s cubic-bezier(0.3, 1.8, 0.5, 1); }
+.dana[data-state='trying'] { transition-delay: 0s, 0s, 0s, 0.42s; }
+.dana[data-state='trying'] > .flame { transition-delay: 0.42s; }
+.dana[data-state='failed'] { transition: scale var(--grow) cubic-bezier(0.3, 0.9, 0.25, 1), --lit 0.12s; }
+/* Payments work, so her candle stands in the light even before it burns. */
+.scene[data-wall='rose'] .dana { --lit: 1; }
+
+.ember { fill: #ff7a3c; opacity: 0; transition: opacity 2.4s; }
+.dana[data-state='failed'] .ember { opacity: 1; transition: none; }
+
+.match { position: absolute; left: 49%; bottom: 85.4%; width: 64%; overflow: visible; opacity: 0; transform-origin: 0 100%; }
+.dana[data-state='trying'] .match { animation: strike 1.05s cubic-bezier(0.3, 0.7, 0.3, 1) backwards; }
+@keyframes strike {
+  0% { opacity: 0; transform: translate(120%, -46%) rotate(24deg); }
+  14% { opacity: 1; }
+  38%, 60% { opacity: 1; transform: none; }
+  100% { opacity: 0; transform: translate(120%, -30%) rotate(18deg); }
+}
+
+.label {
+  position: absolute;
+  left: 3%;
+  right: 3%;
+  bottom: 12%;
+  min-height: 24.5%;
+  margin: 0;
+  padding: calc(var(--scene-unit) * 0.5) 0;
+  display: grid;
+  place-items: center;
+  border-radius: 3px;
+  background: #fff;
+  box-shadow: inset 14px 0 16px -14px rgb(5 33 38 / 0.35), inset -16px 0 18px -14px rgb(5 33 38 / 0.5);
+  color: #0b2a2e;
+  font-size: calc(var(--scene-unit) * 2.3);
+  font-weight: 650;
+  line-height: 1.1;
+  text-align: center;
+  white-space: nowrap;
+}
+.label svg { display: block; width: 1.5em; height: 1.5em; margin: 0.12em auto 0.14em; overflow: visible; fill: none; stroke: currentColor; stroke-width: 4.6; stroke-linecap: round; stroke-linejoin: round; }
+.dana:is([data-state='failed'], [data-state='paid']) .label { font-size: calc(var(--scene-unit) * 2.75); font-weight: 750; animation: land 0.26s cubic-bezier(0.2, 0.8, 0.3, 1); }
+.dana[data-state='failed'] .label { color: #b00f2e; }
+.dana[data-state='paid'] .label { color: #0a6846; }
+@keyframes land { from { transform: scale(1.3); } }
+
+/* ---- phone, or zoomed in: fixed sizes and the newest 12 ---- */
+@media (max-width: 940px), (max-height: 460px) {
+  .scene { --scene-unit: 8px; --left: 16px; --right: 130px; --smoke-top: 170px; --count: 12; --skip: 12; --marks: 22px; --lane: 29px; --lanes: 2; --size: 4.6; }
+  .scene:is([data-layout='landing'], [data-layout='strip']) { --right: 16px; }
+  .candle { transition: opacity 0.4s, visibility 0.4s; }
+  .older { opacity: 0; visibility: hidden; }
+  .mark { --mark: 12px; }
+  .dana { right: 5px; }
+  /* Small again at once: her words are back in the same picture, and they reach across her candle. */
+  .scene:not([data-layout='stage']) .dana { --grow: 0s; }
+  /* Beside the shelf her candle is drawn at 65%; the words on it must still be 16 px. */
+  .scene:not([data-layout='stage']) .label { font-size: 24.7px; }
+  /* Starts where the words end: on a phone they reach down to the candles. */
+  .smoke { width: 142px; }
+}
+
+@media (max-height: 460px) {
+  .scene { --size: 3; }
+}
+@media (min-width: 941px) and (min-height: 461px) and (max-height: 700px) {
+  .scene[data-layout='landing'] { --size: 3; --reach: 0.8; }
+}
+/* Low, for example a small laptop at 125%: small candles, so that the words above them stay off the flames. */
+@media (min-width: 941px) and (min-height: 461px) and (max-height: 560px) {
+  .scene:is([data-layout='call'], [data-layout='stage']) { --size: 2.2; }
+}
+
+/* ---- without motion: every state has its still picture ---- */
+.scene[data-still] :is(*, *::before, *::after) { animation: none !important; transition: none !important; }
+.scene[data-still] { transition: none; }
+.scene[data-still] .leaving { display: none; }
+.scene[data-still] .dana[data-state='trying'] .match { opacity: 1; }
