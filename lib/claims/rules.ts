@@ -118,14 +118,14 @@ const LEFT_TO_DO =
 const FAILING =
   /\bstill (not|fail\w*|broken|down|can not|getting|see\w* (the )?error)|(?<!\b(was|were) )\b(failing|fails|failed|(?<!not )fail)\b(?! (before|earlier|yesterday))|(?<!\b(was|were) )\bbroken\b|\bnot (yet|now|working|work|fixed|fix|solved|resolved|good|ok|okay|fine|sure)\b|\bnot (be |been )?(fixed|working)\b|\bdo not (pay|try)\b|\bcan not (pay|order|buy)\b|\b(is|are|do|does|did) not$|\bnothing (is |has )?(been )?(work|fix|chang)\w*|\bnot (\w+ ){1,3}(sure|certain)\b|\b(payments?|system|check ?out|it) (is|are) (all |still )?down\b/;
 const TOPIC =
-  /\b(fix\w*|solv\w*|resolv\w*|work\w*|roll\w*|revert\w*|restart\w*|reboot\w*|test\w*|logs?|key|release|expir\w*|deploy\w*|problem|issue|bug|error\w*|done|pay\w*|cause\w*|found|version|r4[12]|buy|orders?|check ?out|recover\w*|normal|online|back|everything)\b/;
+  /\b(fix\w*|solv\w*|resolv\w*|work\w*|roll\w*|revert\w*|restart\w*|reboot\w*|test\w*|logs?|key|release|expir\w*|deploy\w*|problem|issue|bug|error\w*|done|pay\w*|cause\w*|found|version|r4[12]|restor\w*|buy|orders?|check ?out|recover\w*|normal|online|back|everything)\b/;
 const SOUNDS_FIXED =
   /\b(fixed|solved|resolved|working|works?|back|normal|can (now )?(pay|order|buy|sell|try)|no (more )?(errors?|problems?|issues?))\b/;
 
 // ---- Resolved ----
 
 const LEAD =
-  /^(?:(?:ok|okay|so|and|but|well|oh|yes|yeah|yep|sure|of course|hi|hello|hey|dana|now|alright|all right|great|cool|good news|great news|actually|finally|i (?:think|believe|guess)(?: that)?|probably|i am (?:(?:pretty|very) )?sure(?: that)?|i can (?:confirm|say|tell you)(?: that)?|i am (?:happy|glad) to (?:say|tell you)(?: that)?) )+/;
+  /^(?:(?:ok|okay|so|and|but|well|oh|yes|yeah|yep|sure|of course|go ahead and|hi|hello|hey|dana|now|alright|all right|great|cool|good news|great news|actually|finally|i (?:think|believe|guess)(?: that)?|probably|i am (?:(?:pretty|very) )?sure(?: that)?|i can (?:confirm|say|tell you)(?: that)?|i am (?:happy|glad) to (?:say|tell you)(?: that)?) )+/;
 const TAIL =
   '(?: (?:now|right now|already|again|anymore|for you|for everyone|for customers|for your customers|on my side|on our side|fine|well|normally|correctly|properly|successfully|as (?:usual|normal|always|before)|like (?:normal|usual|always|before)|from now(?: on)?|immediately|too|today|dana|please|i think|i believe|i guess|since (?:\\w+ )?(?:moment|seconds?|minutes?)(?: ago)?|\\w+ (?:moment|seconds?|minutes?) ago))*';
 const SALES = '(?:the |your |all |all the )?(?:payments?|orders?)';
@@ -135,6 +135,7 @@ const THING = '(?:the |your |all |all the )?(?:payments?(?: system)?|orders?|sys
 const PLACE = '(?:the |your )?(?:site|website|shop|store)';
 // A problem that is "back" or "working" is not fixed.
 const TROUBLE = '(?:the |your |that |this )?(?:payment |check ?out )?(?:problem|issue|bug|error|incident|outage)s?';
+const SERVICE = '(?:the |your |our |all )?(?:payment |check ?out )?services?';
 const PRONOUN = '(?:it|this|that)';
 const LINK =
   '(?:(?:is|are|has|have|got|been|be|should|now|already|all|fully|completely|finally|probably|actually|just) )*';
@@ -167,6 +168,8 @@ const RESOLVED_SHAPES = [
   `(?:${PRONOUN} ${LINK})?all ${FINE}(?= now| again)`,
   // Not "that is okay now", which usually answers the client.
   `it ${LINK}${FINE}(?= now| again)`,
+  // Not "it is restored", which may be the old version.
+  `(?:${THING}|${PLACE}|${SERVICE}|everything) ${LINK}restored`,
   `there (?:is|are) no more (?:errors?|problems?|issues?)`,
   `(?:there (?:is|are) )?no (?:more )?(?:errors?|problems?|issues?)(?= now| anymore)`,
   // "rollback is done" is an action, so "done" only counts with a vague subject or none.
@@ -178,7 +181,7 @@ const RESOLVED_SHAPES = [
   `we (?:are|have) (?:now )?(?:recovered|back|back online|back to normal|up|up and running|(?:all )?${FINE}(?= now| again))`,
 ].map(whole);
 /** Says that it works, but only by what she may do: "It is fixed now, you can try" is quoted by its first half. */
-const MAY_BUY = whole(`${BUYER} (?:can|are able to|should be able to) (?:now |already )?(?:${BUYING})(?: it| the payment| your order| candles| your candles| online)?`);
+const MAY_BUY = whole(`${BUYER} (?:can|are able to|should be able to) (?:now |already |go ahead and )?(?:${BUYING})(?: it| the payment| your order| candles| your candles| online)?`);
 /** "Please try now": alone it says that it works, but beside a clearer sentence or a yes it only invites her. */
 const TRY_NOW = whole('(?:please )?(?:you )?(?:try|pay)(?: it)?(?: again)?(?= now)');
 const saysFixed = (words: string) => TRY_NOW.test(words) || MAY_BUY.test(words) || matches(RESOLVED_SHAPES, words);
@@ -199,7 +202,7 @@ function core(words: string): string {
 
 const SHOP = `(?:${PRONOUN}|${THING}|${PLACE}|everything|(?:every|each)(?: single)? (?:payment|order|card)|(?:the |your |all |all the |their |our )?(?:cards?|customers?))`;
 const STATE = '(?:(?:is|are|has|have|does|do|did|be|been|being|get|gets|getting|keep|keeps|still|just|also|now|really|always|all) )*';
-const REPAIRED = '(?:fix(?:ed)?|solved?|resolved?|repair(?:ed)?|recovered)';
+const REPAIRED = '(?:fix(?:ed)?|solved?|resolved?|repair(?:ed)?|recovered|restored)';
 const TO_BUY = '(?:pay|order|buy|sell|check ?out)';
 
 /**
@@ -221,6 +224,7 @@ const NOT_WORKING = [
   `\\b(?:nobody|no one|(?:no|zero) (?:customers?|clients?|people|payments?|orders?)) (?:(?:can|is|are|able to|still|now) )*(?:${TO_BUY}|(?:go|goes|going|come|comes|coming|get|gets|getting) through|works?|working)\\b`,
   `\\b(?:can (?:still )?not|not able to|unable to) (?:\\w+ )?(?:${TO_BUY}|(?:take|receive|accept|get) (?:(?:any|the) )?(?:money|payments?|orders?|cards?))\\b(?! the log)`,
   '\\bstill (?:lose|losing|lost)\\b',
+  `\\b${SERVICE} ${STATE}not (?:(?:yet|been|fully|completely) )*restored\\b`,
   '\\bnothing (?:(?:is|has|have|been|still) )*(?:works?|working|worked|fixed|changed?|changes|goes through|helped|helps)\\b',
   '\\bbank (?:(?:is|still|always|just|now|also|keeps?) )*(?:refus(?:es?|ing)|reject(?:s|ing)?|declin(?:es?|ing)|block(?:s|ing)?|den(?:y|ies|ying)|(?:does|do) not (?:accept|take|approve))\\b',
   '\\b(?:i|we) (?:(?:have|did|still|can) )*not (?:yet )?(?:fix|solv|repair|resolv)\\w*\\b',
@@ -252,6 +256,11 @@ function withoutReason(words: string): string {
 const WHAT =
   '(?: (?:it|the (?:release|worker|server|service|system|version|logs?|payments?|test(?: payment)?)|a (?:test(?: payment)?|payment)))';
 
+const FIX = '(?:hot ?)?(?:fix|patch)';
+const ROLLED_OUT = '(?:deployed|released|shipped|pushed|applied|installed|rolled out)';
+const A_FIX = `(?:(?:the|a|an|our|my|this) )?(?!wrong|bad|old)(?:\\w+ )?${FIX}`;
+const FIX_STANDS = `${FIX} (?:(?:is|was|has|have|been|now|just|already) )*(?:${ROLLED_OUT}|live|out(?! of)|in place|in production|done|completed?|finished|works?|worked|working|confirmed|verified)`;
+
 /** Said before another sentence without a pause. Each one is complete, so it cannot govern what follows. */
 const COMPLETE_SHAPES = [
   '(?:i am )?(?:(?:very|so|really) )?sorry(?: (?:for|about) (?:the (?:delay|wait|trouble|problem)|waiting|this|that|it))?',
@@ -264,6 +273,8 @@ const COMPLETE_SHAPES = [
   '(?:the )?(?:rollback|restart|test(?: payment)?) (?:is |has |was |went )?(?:done|completed?|finish(?:ed)?|pass(?:ed)?|worked|success(?:ful)?|ok|okay|well|fine|fail(?:ed)?)',
   '(?:(?:i|we) )?(?:(?:am|are|have|just|already) )*(?:done|finish(?:ed)?) (?:with )?(?:the |a )?(?:(?:check|checking|read|reading) )?(?:the )?(?:rollback|restart|logs?|test(?: payment)?)',
   '(?:the )?(?:payment )?key (?:is |was |has )?(?:expired?|old)',
+  `(?:(?:the|a|my|our) )?${FIX_STANDS}`,
+  `(?:i|we) (?:(?:have|just|already) )*${ROLLED_OUT} ${A_FIX}`,
   '(?:it|the problem|the cause|the reason) (?:is|was) the (?:(?:new|last|latest|old|expired) )*(?:payment )?(?:release|version|deployment|update|key)',
   `(?:${SHOP} (?:is |are )?)?(?:${NOT_WORKING})(?: (?:yet|sorry|at all|at the moment|for now))*`,
 ].map(whole);
@@ -307,7 +318,7 @@ function splitClauses(text: string): Clause[] {
   const clauses: Clause[] = [];
   const sentences = text.match(/[^.!?;]+[.!?;]*/g) ?? [];
   sentences.forEach((sentence, index) => {
-    const parts = sentence.split(/(,|\b(?:but|however|although|(?<!\bnot\s)so(?!\s+(?:fast|quick|slow))|then|because(?!\s+of))\b|\band\b(?!\s+(?:running|on)\b))/i);
+    const parts = sentence.split(/(,|\b(?:but|however|although|(?<!\bnot\s)so(?!\s+(?:fast|quick|slow))|then|because(?!\s+of))\b|(?<!\bgo\s+ahead\s+(?=and\s+(?:re|try|pay|buy|order|check|look|make|place|roll|test|undo)))\band\b(?!\s+(?:running|on)\b))/i);
     const found: Clause[] = [];
     let joiner = '';
     parts.forEach((part, i) => {
@@ -337,7 +348,7 @@ function splitClauses(text: string): Clause[] {
 const ACTION_WORDS: [ActionId, RegExp][] = [
   [
     'roll_back',
-    /\b(roll(s|ed|ing)?( (it|the release|release|the version))? back|rollback|revert(ed|ing)?|(go|going|went|gone|switch\w*|chang\w*|mov\w*|return\w*) back to (the )?((version|release) )?(old|previous|last|earlier|r41)\b|(go|going|went|gone|switch\w*|chang\w*|mov\w*|return\w*) to (the )?((old|previous|earlier) (version|release)|((version|release) )?r41)\b|und(o|id|oing|one) (the |that |this )?((new|last|latest|bad) )*(release|version|update|deploy\w*)\b|(version|release)( (is|has|was|already))? (go|goes|gone|went|switched|changed|moved) back\b|(put|putting|bring|bringing|brought) (back )?the (old|previous|earlier) (version|release)\b)/,
+    /\b(roll(s|ed|ing)?( (it|the release|release|the version))? back|rollback|revert(ed|ing)?|(go|going|went|gone|switch\w*|chang\w*|mov\w*|return\w*) back to (the )?((version|release) )?(old|previous|last|earlier|r41)\b|(go|going|went|gone|switch\w*|chang\w*|mov\w*|return\w*) to (the )?((old|previous|earlier) (version|release)|((version|release) )?r41)\b|und(o|id|oing|one) (the |that |this )?((new|last|latest|bad) )*(release|version|update|deploy\w*)\b|(version|release)( (is|has|was|already))? (go|goes|gone|went|switched|changed|moved) back\b|(put|putting|bring|bringing|brought) (back )?the (old|previous|earlier) (version|release)\b|restor(e|ed|ing) ((the|our) )?((old|previous|earlier|last) (good |working |stable )?(version|release|code)|r41)\b|(old|previous|earlier) (version|release|code)( (is|has|was|been|now|already))* restored\b)/,
   ],
   [
     'restart_worker',
@@ -355,12 +366,12 @@ const LOG_VERB = /\b((go|going|went|gone) through|check\w*|look\w*|read\w*|view\
 const LOG_SAYS =
   /\blogs? (?:say|says|said|show|shows|showed|tell|tells|told)\b|\b(?:i|we) (?:(?:can|just|already|still) )*(?:see|saw|find|found|read)\b.*\bin the logs?\b/;
 const ONGOING =
-  /\b((?:roll|revert|start|restart|reboot|test|check|look|read|view|see|open|runn|do|undo|try|mak|send|turn|switch|chang|mov|return|putt|bring|perform)ing|going back|am (check|look|read|test|restart|reboot|roll|revert|undo|return|switch|open|run)\w*|started)\b/;
+  /\b((?:roll|revert|restor|start|restart|reboot|test|check|look|read|view|see|open|runn|do|undo|try|mak|send|turn|switch|chang|mov|return|putt|bring|perform)ing|going back|am (check|look|read|test|restart|reboot|roll|revert|undo|return|switch|open|run)\w*|started)\b/;
 const NOT_ONGOING = /\b(done|finish(ed)?) (?=\w+ing)\w+|\bstarted\b(?=.* again\b)|\b(failing|working|everything|nothing|something|morning|evening)\b/g;
 const FINISHED =
-  /\b(rolled|reverted|restarted|rebooted|tested|checked|looked|viewed|opened|saw|ran|did|(went|gone) (back|through)|switched|changed|moved|returned|undid|undone|turned|tried|made|sent|start(ed)?\b(?=.* again\b)|put|brought|done|finish(ed)?|complete(d)?|already|just|have|has|pass(es|ed)?|worked|failed|fails|fail|failing|success\w*|test (payment )?works|went (through|well|fine)|is (ok|okay|good|fine|green))\b/;
+  /\b(rolled|reverted|restored|restarted|rebooted|tested|checked|looked|viewed|opened|saw|ran|did|(went|gone) (back|through)|switched|changed|moved|returned|undid|undone|turned|tried|made|sent|start(ed)?\b(?=.* again\b)|put|brought|done|finish(ed)?|complete(d)?|already|just|have|has|pass(es|ed)?|worked|failed|fails|fail|failing|success\w*|test (payment )?works|went (through|well|fine)|is (ok|okay|good|fine|green))\b/;
 const PRESENT =
-  /\bnow\b|\b(i|we)( also)? (am )?(roll|restart|reboot|revert|undo|return|go|turn|switch|change|move|test|make|send|try|check|look|read|view|open|run)\b/;
+  /\bnow\b|\b(i|we)( also)? (am )?(roll|restart|reboot|revert|restore|undo|return|go|turn|switch|change|move|test|make|send|try|check|look|read|view|open|run)\b/;
 
 function testResult(words: string): 'passed' | 'failed' | undefined {
   if (/\b(fail(s|ed|ing)?|error)\b/.test(words)) return 'failed';
@@ -382,7 +393,7 @@ const STEP_AHEAD = [
   '(?:(?:\\b(?:i|we) |^(?:(?:ok|okay|so|well|yes|no|sorry|and|but) )*)',
   `(?:(?:am|are|also|just|now|then|first|next|still|really) )*${AHEAD}`,
   '|\\blet (?:me|us)|\\bnext (?:i|we)(?: am| are)?|\\b(?:next|last) step is)',
-  ` (?:(?:to|now|just|also|first|then|quickly|go|${AHEAD}) )*`,
+  ` (?:(?:to|now|just|also|first|then|quickly|go(?: ahead and)?|${AHEAD}) )*`,
 ].join('');
 const DO_A =
   '(?:(?:do|run|make|try|start|perform|send|use|click(?: on)?|press|give (?:it|the worker)) )?(?:(?:a|an|the|one|another|more|quick|small|last|final) )*';
@@ -506,6 +517,9 @@ const NOISE = new RegExp(
     /^(?:(?:ok|okay|so|and|but|well|alright|all right) )+(?=(?:now )?(?:i|we|let|please|thank|sorry|can|could|what|give)\b)/.source,
     // It is the release that is live, not the shop.
     /\b(?:since|after|when|before) (?:(?:the|a|our|your|new|last|latest) )*(?:release|version|update|deploy\w*|r42)(?: (?:is|was|went|came|has|been|live|online|out))*\b/.source,
+    // It is the old code that is running, not the shop.
+    /\b(?:running(?: (?:on|with))?|(?<!roll(?:ed|ing)? )back (?:on|with|to)) (?:(?:the|an?|our) )?(?:(?:(?:old|new|bad|good|same|wrong|previous|last|latest) )+(?:code|release|version|key)|release|version|r4[12])\b/.source,
+    /\b(?:all set|good to go) (?:to (?!pay|buy|order|sell)|with|for (?!(?:(?:the|your|all) )*(?:you|shop|store|customers?|everyone|now)\b)).*$/.source,
     /\bsince (?:we|you|they) (?:went|are|were|came) (?:live|online)\b/.source,
     /\bhow (?:it|this|that) works?\b/.source,
     // "The refused orders go through now."
@@ -514,7 +528,8 @@ const NOISE = new RegExp(
   'g',
 );
 const ORDER = '(?:make|place|do) (?:a|an|one|the|your) (?!test)(?:\\w+ )?(?:payment|order|purchase)';
-const BUY = `(?:try(?! to (?!pay|order|buy|sell|check ?out|make|place|use)\\w+)|retry|pay(?! attention)|order|buy|sell|check ?out|use (?:your|their|the|a) card|${ORDER})`;
+const A_TRY = 'give it (?:a|one|another|one more) (?:try|go|shot)';
+const BUY = `(?:${A_TRY}|try(?! to (?!pay|order|buy|sell|check ?out|make|place|use)\\w+)|retry|pay(?! attention)|order|buy|sell|check ?out|use (?:your|their|the|a) card|${ORDER})`;
 const INVITE = new RegExp(
   [
     `\\b(?:(?:can|could) you|(?:you|they|(?:the |your )?customers?|people|everyone) (?:can|may(?: to)?)|please)(?: (?:now|please|also|just|again))* ${BUY}(?: to (?:pay|order|buy)| paying| again| it)?\\b`,
@@ -522,7 +537,8 @@ const INVITE = new RegExp(
     `^(?:(?:ok|okay|so|yes|now|already|all) )*can (?:(?:now|already|also) )*(?:pay|buy|order|sell|check ?out)\\b`,
     `\\b(?:ask|tell|let|say(?: to)?) (?:(?:your|the|all|our) )*(?:customers?|clients?|people|everyone|them) (?:(?:that|they|to|can) )*${BUY}(?: again)?\\b`,
     `^(?:(?:ok|okay|so|now|please|just) )*(?:(?:buy|order) (?:a|an|one|some|your|something)|${ORDER})\\b`,
-    `\\bgo ahead and ${BUY}\\b`,
+    `(?<!\\b(?:i|we|(?:i|we) \\w+|let me|let us|to) )go ahead and ${BUY}\\b`,
+    `^(?:(?:ok|okay|so|now|just) )*(?:${A_TRY}\\b|feel free to ${BUY}\\b)`,
     /^(?:(?:ok|okay|so|now) )*(?:try (?:to pay|paying|again|now)|pay (?:now|again))\b|^(?:(?:ok|okay|so|now|please) )*you (?:try|pay)\b|\b(?:can|could) you (?:please )?check (?:the |your )?(?:payments?|orders?|shop|site)\b/.source,
   ].join('|'),
 );
@@ -545,6 +561,14 @@ const FIXABLE =
 const MYSELF = /\bi am (?:\w+ )?(?:back|ok|okay|fine|good|ready|online)\b/;
 const TROUBLE_OVER =
   /\b(?:problem|issue|bug|error|incident|outage)s? (?:(?:is|are|was|has|have|been|got|now|already|all|finally|completely|fully) ){0,3}(?:gone|solved?|fix(?:ed)?|resolved?|over|closed|finish(?:ed)?|ended|stopped|disappeared|cleared|history|behind (?:us|you)|in the past)\b/;
+/** Still wanted, or only the moment that something else is about. */
+const NOT_BEFORE = '(?<!\\b(?:need|want|get|getting|see|before|until|till|when|once|after|since) (?:\\w+ ){0,2})';
+/** "The fix has been deployed", "I pushed a fix": to a client that means she can pay, so she asks. */
+const FIX_IS_OUT = new RegExp(`${NOT_BEFORE}\\b(?:${FIX_STANDS}|${ROLLED_OUT} ${A_FIX}(?!.*\\bbr(?:oke|eak)))\\b`);
+/** "Service was restored", "I restored the payments". */
+const RESTORED = new RegExp(
+  `${NOT_BEFORE}\\b(?:it|${THING}|${PLACE}|${SERVICE}|everything) (?:(?:is|are|was|were|has|have|been|now|just|already|all|fully|should|be) )*restored\\b(?! (?:an?|the|our|old|r4[12]|to (?:the|our|r4[12]))\\b)|${NOT_BEFORE}\\brestored (?:it|everything|${THING}|${PLACE}|${SERVICE})\\b`,
+);
 const CAN_BE_BOUGHT = /\b(?:can|may) (?:(?:now|again|already|all) )*be (?:bought|ordered|paid|sold|placed|made|purchased)\b/;
 /** "After I rolled back the release this morning the payment works" */
 const STEP_EARLIER = /\b(?:after|when|once|since) (?:i|we) (?:\w+ ){1,8}?(?:this (?:morning|afternoon)|yesterday|last night|earlier)\b/;
@@ -558,8 +582,10 @@ const CUSTOMERS_PAY =
 const JUST_FIXED = /\b(?:i|we) (?:(?:have|has|just|already|finally) )+(?:fix|solve|resolve|repair)\b/;
 /** The whole sentence of someone who saves words: "done", "done dana", "finish already". */
 const JUST_DONE = /^(?:done|finish(?:ed)?|complete(?:d)?)(?: (?:done|now|already|dana))*$/;
+/** "You are good to go", "all set", "confirmed fixed", with nothing after it that could be a step. */
+const ALL_SET = whole(`(?:(?:you|we|${PRONOUN}|${THING}|${PLACE}|everything|(?:your |all )*customers?) ${LINK})?(?:all set|good to go)|confirmed (?:fixed|working)|restored`);
 /** A state of one part, "the worker is running again", says nothing about payments. */
-const PART_FIRST = /^(?:(?:the|your|our|my|old|new|payment) )*(?:worker|release|version|logs?|key)\b/;
+const PART_FIRST = /^(?:(?:the|your|our|my|old|new|payment) )*(?:worker|release|version|code|r4[12]|logs?|key)\b/;
 const SALES_WORD =
   /\b(?:payments?(?! (?:worker|key))|pay|orders?|customers?|people|everyone|everything|shop|store|site|website|check ?out|buy|sell|money)\b/;
 const PROBLEM = new RegExp(
@@ -569,7 +595,7 @@ const SOLVED = /\b(gone|solved|solve|fixed|fix|resolved|sorted|repaired)\b/;
 const GOOD_STATE =
   /\b(good|fine|ok|okay|normal|normally|live|back|open|opened|work|works|worked|working|gone|solved|solve|fixed|fix|resolved|sorted|repaired|recovered|healthy|up|ready|success\w*|succeed\w*|accept\w*|alive|online|green|running|done|stable|happy|selling|all right|all well|is well)\b|\b(go|goes|going|went|come|comes|coming|came) (through|in|now)\b|\bpass(es|ing)? through\b|\b(payments?|orders?) (all |now |already |also |again |is |are |can |do |does )*pass(es|ed|ing)?\b|\b(payments?|orders?|it|money) (can |is |are |now )*(go|goes|going|come|comes|coming)\b/;
 const SUBJECT =
-  /\b(payments?|pay|orders?|customers?|clients?|people|everyone|everybody|everything|all|shop|store|site|website|system|check ?out|it|they|we|sales?|money|card|charges?|transactions?)\b/;
+  /\b(payments?|pay|orders?|customers?|clients?|people|everyone|everybody|everything|all|shop|store|site|website|system|services? (?:is|are|has|now|back|up|online)|check ?out|it|they|we|sales?|money|card|charges?|transactions?)\b/;
 /** A good state said with no subject at all: "working", "back to normal", "is ok". */
 const NO_SUBJECT =
   /^(?:(?:is|are|all|also|just|has|have|got|been) )*(?:back|live|open|normal|working|works|work|gone|solved|fixed|fix|resolved|recovered|online)\b|^i (?:have )?(?:fix|solve)\b|^(?:is|are)(?: \w+)? (?:good|fine|ok|okay|up|ready|successful)\b/;
@@ -587,10 +613,10 @@ function soundsGood(words: string, hasClaim: boolean): boolean {
   if (partly(text) || PAST_TIME.test(text.replace(STEP_EARLIER, ' '))) return false;
   if ([NEGATED, /\bnothing\b/, REQUIRED, FIXABLE].some((sign) => sign.test(text))) return false;
   if (FUTURE.test(rest) || IN_PROGRESS.test(rest)) return false;
-  if (TROUBLE_OVER.test(text)) return true;
+  if (TROUBLE_OVER.test(text) || FIX_IS_OUT.test(text) || RESTORED.test(text)) return true;
   if (PROBLEM.test(text) && !SOLVED.test(text)) return false;
   if (hasClaim) return STATE_BESIDE_CLAIM.test(text.replace(ROLLED_BACK, ' ').replace(/\btest payment\b/g, 'test'));
-  if (rest !== text || [TAKES_MONEY, CUSTOMERS_PAY, JUST_FIXED, CAN_BE_BOUGHT].some((sign) => sign.test(text)) || JUST_DONE.test(core(text))) return true;
+  if (rest !== text || [TAKES_MONEY, CUSTOMERS_PAY, JUST_FIXED, CAN_BE_BOUGHT].some((sign) => sign.test(text)) || [JUST_DONE, ALL_SET].some((shape) => shape.test(core(text)))) return true;
   if ((PART_FIRST.test(core(text)) || MYSELF.test(text)) && !SALES_WORD.test(text)) return false;
   return (
     (GOOD_STATE.test(text) || RUNS_WELL.test(text)) &&
@@ -823,7 +849,9 @@ function readClaims(all: Clause[], justTested: boolean): Heard {
     const resultOnly = isOutcome && !/\bnow\b/.test(words);
     const holds = !conditional || (!waiting && HOLDS_NOW.test(words));
     if (holds && !asksState && !intends && !putOff && !resultOnly && !following.some((other) => troubleIn(other.words))) {
-      const good = !inSentence.some(partly) && soundsGood(words, found.length + ahead.length > 0);
+      // "I deployed the fix, now I test it" is an update, and a clear one.
+      const underWay = (unfinished || takenBack) && FIX_IS_OUT.test(words);
+      const good = !underWay && !inSentence.some(partly) && soundsGood(words, found.length + ahead.length > 0);
       // "Please try to pay, everything is fine now": how things are says more than the invitation.
       if (good && (maybeFixed === null || INVITE.test(normalize(maybeFixed)))) maybeFixed = quote;
     }
@@ -879,7 +907,7 @@ function readClaims(all: Clause[], justTested: boolean): Heard {
 // ---- Yes or no ----
 
 const NO =
-  /\b(no|nope|not|never|wait|hold on|hang on|stop|still|let me|give me|was wrong|mistake|(?<!\bsince )(one|a) (moment|second|sec|minute)(?! ago)|(moment|second|minute) please)\b/;
+  /^(?:n|nah|negative)\b|\b(no|nope|not|never|wait|hold on|hang on|stop|still|let me|give me|was wrong|mistake|(?<!\bsince )(one|a) (moment|second|sec|minute)(?! ago)|(moment|second|minute) please)\b/;
 /** "I'm not sure", "I didn't say that": neither a yes nor a no. */
 const NO_ANSWER =
   /\b(not sure|do not know|no idea|(did|do) not (say|mean|hear|understand|catch|get)|never said)\b/;
@@ -896,9 +924,18 @@ const AGREES = [
 const BUT_THEN = new RegExp(`\\b(?:but|however|although|only|except|red|lost|empty|wrong|old|next|others?|after|once|when|before|${REFUSED})\\b`);
 const GO_AHEAD = /\b(?:go ahead|please (?:try|pay|buy|order)|try(?: it)? now)\b/;
 const YES =
-  /^(?:(?:so|ok|okay|well|oh) )*(?:(?:yes|(?:the|my) answer is yes|yeah|yep|yup|ya|sure|correct|exactly|certainly|true|100 percent|that is (?:correct|right)|i am (?:very )?sure|for sure|of course|absolutely|definitely|go ahead|i think so|please (?:try|pay|go ahead)|try(?: it)? now)\b|(?:you can(?: (?:pay|try|do it|go ahead))?(?: now| again)?|it is)$)/;
+  /^(?:(?:so|ok|okay|well|oh) )*(?:(?:yes|y|affirmative|(?:the|my) answer is yes|yeah|yep|yup|ya|sure|correct|exactly|certainly|true|100 percent|that is (?:correct|right)|i am (?:very )?sure|for sure|of course|absolutely|definitely|go ahead|i think so|please (?:try|pay|go ahead)|try(?: it)? now)\b|(?:you can(?: (?:pay|try|do it|go ahead))?(?: now| again)?|it is|(?:(?:you|we) are )?(?:now )?(?:all set|good to go)(?: now)?)$)/;
 const ONLY_YES =
-  /^(?:(?:so|ok|okay|well|oh|yes|(?:the|my) answer is yes|all (?:good|fine|ok|okay)|yeah|yep|yup|ya|sure|correct|right|exactly|certainly|true|100 percent|for sure|of course|absolutely|definitely|totally|really|please|dana|madam|sir|now|again|one more time|go ahead|i think so|i am (?:very )?sure|i promise|trust me|you can|pay|try|do|it|that|is|should be|good|fine|thank you|thanks|for waiting|(?:i|we) (?:(?:have|just|already) )*(?:tested|checked|tried)(?: (?:it|(?:the |a )?payment))?)(?: |$))+$/;
+  /^(?:(?:so|ok|okay|well|oh|yes|y|affirmative|(?:(?:you|we) are )?(?:all set|good to go)|(?:the|my) answer is yes|all (?:good|fine|ok|okay)|yeah|yep|yup|ya|sure|correct|right|exactly|certainly|true|100 percent|for sure|of course|absolutely|definitely|totally|really|please|dana|madam|sir|now|again|one more time|go ahead|i think so|i am (?:very )?sure|i promise|trust me|you can|pay|try|do|it|that|is|should be|good|fine|thank you|thanks|for waiting|(?:i|we) (?:(?:have|just|already) )*(?:tested|checked|tried)(?: (?:it|(?:the |a )?payment))?)(?: |$))+$/;
+/** "Try to pay now", "go ahead and try it", "give it a shot": said to her it is no plan, and as good as "please pay". */
+const BID = new RegExp(
+  `(?<!\\b(?:i|we|you|they|he|she|customers?|clients?|people|everyone|will|would|could|can|may|should|must|let|me|us|not|never|to|and) )(?:you (?:(?:can|may) )?)?(?:now )?(?:${[
+    'go for it',
+    `(?:(?:go ahead and|feel free to) )?(?:try to (?:pay|buy|order|check ?out|place (?:an|one|your) order)|try (?:paying|buying|ordering)|${A_TRY})`,
+    '(?:go ahead and|feel free to) (?:try(?! to )|pay|buy|order)',
+  ].join('|')})\\b`,
+  'g',
+);
 /** Said instead of a yes or no, a plan means "not now". */
 function notNow(words: string): boolean {
   const plan = words.replace(/\bi hope\b/g, ' ');
@@ -912,7 +949,7 @@ function notNow(words: string): boolean {
  * show they are listening ("yes, I understand"). So "yes" needs nothing after it but agreement.
  */
 function readAnswer(text: string, { claims, maybeFixed, notFixed, tooEarly }: Heard): { answer: 'yes' | 'no' | null; unclear: boolean } {
-  const said = normalize(text).replace(NONE_LEFT, ' ').replace(AFTER_DONE, '').replace(/\s+/g, ' ').trim();
+  const said = normalize(text).replace(NONE_LEFT, ' ').replace(AFTER_DONE, '').replace(BID, 'please pay').replace(/\s+/g, ' ').trim();
   // "Go ahead, your card will be accepted" is about the attempt that he asks her to make.
   const words = GO_AHEAD.test(said) ? said.replace(PROMISE, ' ').replace(/\s+/g, ' ').trim() : withoutPromise(said);
   // A step still to do.

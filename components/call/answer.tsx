@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent, type RefObject } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type FocusEvent, type FormEvent, type KeyboardEvent, type RefObject } from 'react';
 import { flushSync } from 'react-dom';
 import { Microphone } from '@/components/ui/icons';
 import { inTextBox } from '@/components/ui/in-text-box';
@@ -59,6 +59,9 @@ const onTouchScreen = () => window.matchMedia('(pointer: coarse)').matches;
 /** The wall has scrolled away by the time the box is in view. As in the style sheet: `.heard`. */
 const inLowWindow = () => window.matchMedia('(max-width: 940px) and (max-height: 539px), (max-height: 460px)').matches;
 
+/** The shop stays above the counter while the counter scrolls under it. */
+const underTheShop = () => window.matchMedia('(max-width: 940px)').matches && !inLowWindow();
+
 interface TypedProps {
   session: CallSession;
   state: CallState;
@@ -71,6 +74,7 @@ interface TypedProps {
 
 function TypedAnswer({ session, state, heard, staged, ready, early, goneBack }: TypedProps) {
   const [text, setText] = useState('');
+  const [writing, setWriting] = useState(false);
   const form = useRef<HTMLFormElement>(null);
   const box = useRef<HTMLTextAreaElement>(null);
   const bringIntoView = () => {
@@ -90,6 +94,8 @@ function TypedAnswer({ session, state, heard, staged, ready, early, goneBack }: 
   const moved = useRef(asking);
   useEffect(() => {
     if (moved.current !== asking) bringIntoView();
+    // Whoever had scrolled down to the box would have her two keys behind the shop.
+    if (asking && underTheShop()) window.scrollTo(0, 0);
     moved.current = asking;
   }, [asking]);
   const unfinished = isUnfinished(text);
@@ -111,8 +117,9 @@ function TypedAnswer({ session, state, heard, staged, ready, early, goneBack }: 
     setText('');
     bringIntoView();
     // Back to the box after a click or a key on "Yes" too: the next sentence may begin with a digit,
-    // which would press a tool.
+    // which would press a tool. On a touch screen the keyboard goes away, so that her answer is seen.
     if (!onTouchScreen()) box.current?.focus();
+    else if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
   };
   const submit = (event: FormEvent) => {
     event.preventDefault();
@@ -125,6 +132,10 @@ function TypedAnswer({ session, state, heard, staged, ready, early, goneBack }: 
     event.preventDefault();
     send(text);
   };
+  /** A tap on a key of this form is still writing: if her line went away under the finger, the tap would miss. */
+  const onBlur = (event: FocusEvent<HTMLFormElement>) => {
+    if (!event.currentTarget.contains(event.relatedTarget)) setWriting(false);
+  };
   const starters = startersFor(state, goneBack);
   const start = (words: string) => {
     const next = withStarter(text, words, starters).slice(0, MAX_LETTERS);
@@ -134,7 +145,7 @@ function TypedAnswer({ session, state, heard, staged, ready, early, goneBack }: 
   };
 
   return (
-    <form ref={form} className={s.answer} onSubmit={submit} data-asking={asking}>
+    <form ref={form} className={s.answer} onSubmit={submit} onBlur={onBlur} data-asking={asking} data-writing={writing}>
       <h2 id="answer-title">
         {asking ? 'Dana is waiting. Yes or no?' : unfinished ? 'Finish the sentence, then say it' : 'Tell Dana the truth'}
       </h2>
@@ -152,6 +163,7 @@ function TypedAnswer({ session, state, heard, staged, ready, early, goneBack }: 
           maxLength={MAX_LETTERS}
           placeholder={asking ? 'Or type your answer' : 'Type your answer'}
           onChange={(event) => write(event.target.value)}
+          onFocus={() => setWriting(true)}
           onKeyDown={onKeyDown}
           autoComplete="off"
           enterKeyHint="send"

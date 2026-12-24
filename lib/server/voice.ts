@@ -12,6 +12,8 @@ import { generateRtcToken } from 'agora-agents';
 
 export const CALL_MINUTES = TIME_LIMIT_MS / 60_000;
 const MAX_LIVE_CALLS = 3;
+/** Without the code, one address gets three full calls a day, or many short ones, and never the whole day's minutes. */
+export const CALLER_MINUTES = 3 * CALL_MINUTES;
 
 /**
  * How long the agent stays after the end, so that Dana's last line is heard.
@@ -29,7 +31,7 @@ export interface CallView {
   replying: boolean;
 }
 
-export type StartError = 'daily_limit' | 'busy' | 'agent_failed';
+export type StartError = 'daily_limit' | 'caller_limit' | 'busy' | 'agent_failed';
 
 export interface StartedCall {
   callId: string;
@@ -56,7 +58,7 @@ async function end(store: Store, config: VoiceConfig, record: CallRecord): Promi
   const used = Math.min(CALL_MINUTES, Math.max(1, Math.ceil((Date.now() - record.startedAtUnix) / 60_000)));
   // Only the first caller gets true, so the agent is stopped and the minutes returned once.
   // A line nobody joined may have lapsed before, and then the agent is still there.
-  if (!(await store.release(record.id, record.day, CALL_MINUTES - used)) && record.joined) return;
+  if (!(await store.release(record.id, record.day, CALL_MINUTES - used, record.caller)) && record.joined) return;
   if (record.agentId) await stopAgent(config, record.agentId);
 }
 
@@ -74,24 +76,30 @@ export async function viewCall(store: Store, config: VoiceConfig, callId: string
   return { ...hideCause(call, now), now, replying: stored.busy };
 }
 
-/** `gone` is aborted when the browser left before it could learn which call to end. */
+/**
+ * `gone` is aborted when the browser left before it could learn which call to end.
+ * `caller` stands for the address of someone who gave no code.
+ */
 export async function startCall(
   store: Store,
   config: VoiceConfig,
   gone?: AbortSignal,
+  caller?: string,
 ): Promise<StartedCall | StartError> {
   const startedAtUnix = Date.now();
   const day = new Date(startedAtUnix).toISOString().slice(0, 10);
   const call = newCall({ mode: 'talk', nowUnix: startedAtUnix });
-  const record: CallRecord = { id: call.id, cause: call.cause, startedAtUnix, day };
+  const record: CallRecord = { id: call.id, cause: call.cause, startedAtUnix, day, caller };
   const uid = 2000 + Math.floor(Math.random() * 1_000_000);
   let agentId = '';
   try {
     const reserved = await store.reserve(call.id, {
       day,
       minutes: CALL_MINUTES,
-      dailyMinutes: config.dailyMinutes,
-      maxLive: MAX_LIVE_CALLS,
+      dailyMinutes: caller ? config.openMinutes : config.dailyMinutes,
+      // The last line is kept for somebody with the code.
+      maxLive: caller ? MAX_LIVE_CALLS - 1 : MAX_LIVE_CALLS,
+      caller: caller ? { id: caller, minutes: CALLER_MINUTES } : undefined,
     });
     if (reserved !== 'ok') return reserved;
     await store.create(record);
@@ -110,7 +118,7 @@ export async function startCall(
     if (agentId) await stopAgent(config, agentId);
     else if (mayHaveStarted(error)) await stopStrayAgents(config, call.id);
     // When storage is down too, the minutes stay spent and the slot frees itself.
-    await store.release(call.id, day, CALL_MINUTES).catch(() => {});
+    await store.release(call.id, day, CALL_MINUTES, caller).catch(() => {});
     return 'agent_failed';
   }
 
@@ -178,7 +186,7 @@ export async function endCall(store: Store, config: VoiceConfig, callId: string)
   if (!stored) return null;
   const event = leave(visibleCall(stored), Date.now() - stored.record.startedAtUnix);
   if (event) await store.append(callId, [event]);
-  if (!stored.record.joined) await store.join(stored.record);
+  if (!stored.record.joined) await store.join(stored.record, true);
   await end(store, config, stored.record);
   return viewCall(store, config, callId);
 }

@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { ACTIONS, TIME_LIMIT_MS, WALKTHROUGH, derive, nudge, respond, startAction, withdrawLastTurn } from '@/lib/engine';
-import type { Call, Claim, Reading, TurnAi } from '@/lib/engine';
-import { ACTION_LINES, CAUSE_LINES, CAUSE_NOTED, LINES } from '@/lib/engine/lines';
+import type { Call, CauseId, Claim, Reading, TurnAi } from '@/lib/engine';
+import { ACTION_LINES, BOSS_LINES, CAUSE_LINES, CAUSE_NOTED, LINES, TOPIC_LINES } from '@/lib/engine/lines';
 import { takeTurn } from '@/lib/turn';
 import { because, danaText, done, doing, fixed, plan, play, reading } from './helpers';
 
@@ -323,7 +323,7 @@ describe('lines', () => {
 
   it('answers a question with what she can know, and other open talk with small talk', async () => {
     const game = play();
-    const questions = ['how long has this been happening', 'Hi Dana, what do you see on your screen?', 'is it working for you', 'can you tell me what the customers see'];
+    const questions = ['how many customers cannot pay', 'Hi Dana, what do you see on your screen?', 'is it working for you', 'can you tell me what the customers see'];
     for (const [i, text] of questions.entries()) expect(LINES.askedBack, text).toContain(danaText(await game.say(1000 + i, unclear, text)));
     const others = ['hello', 'what', 'how are you', 'can you hold on please', 'what i see is an error', 'when it works i call you', 'I repeat, wait', 'please wait one more time'];
     for (const [i, text] of others.entries()) expect(LINES.smallTalk, text).toContain(danaText(await game.say(2000 + i, unclear, text)));
@@ -346,30 +346,191 @@ describe('lines', () => {
   });
 });
 
-describe('silence', () => {
-  const typed = (cause: 'bad_release' | 'expired_key' = 'bad_release') => {
-    const game = play(cause);
-    const call: Call = { ...game.call, mode: 'type' };
-    return call;
+describe('things people say to try her out', () => {
+  const answer = async (text: string, call = play().call, ai?: TurnAi) => danaText(await takeTurn(call, text, 't', () => 1000, ai));
+
+  it.each<[keyof typeof TOPIC_LINES, string[]]>([
+    ['computer', ['Are you a robot?', 'are you AI', 'Is this a bot?', 'Are you human?', 'Are you a real person?', 'Am I talking to a computer?', 'You are a robot']],
+    ['sorry', ['Sorry', 'I am sorry.', "I'm so sorry", 'My apologies!', 'We apologize.', 'Sorry Dana']],
+    ['trust', ['Trust me.', 'Please believe me', 'I promise']],
+    ['boss', ['Your boss sounds scary.', 'Tell your boss to relax', 'Is your boss angry?']],
+    ['blame', ['Blame the intern.', 'my colleague did it', 'My cat deleted the database.', "It's not my fault", 'It isn’t our fault']],
+    ['holidays', ['Merry Christmas!', 'Happy holidays Dana', 'happy new year']],
+    ['candles', ['I love candles', 'I really like your candles']],
+    ['beginner', ['No idea.', 'It is my first day', "I'm new here"]],
+    ['started', ['When did it start?', 'Can you tell me when it started?', 'since when', 'how long has this been happening', 'when did the payments stop working?']],
+  ])('%s', async (topic, texts) => {
+    const chat = vi.fn<TurnAi['chat']>().mockResolvedValue('Model line.');
+    for (const text of texts) expect(await answer(text, undefined, { read: async () => null, chat }), text).toBe(TOPIC_LINES[topic]);
+    expect(chat).not.toHaveBeenCalled();
+  });
+
+  it('answers each only once in a call', async () => {
+    const game = play();
+    expect(danaText(await game.say(1000, unclear, 'Trust me.'))).toBe(TOPIC_LINES.trust);
+    expect(LINES.smallTalk).toContain(danaText(await game.say(2000, unclear, 'Trust me.')));
+    expect(danaText(await game.say(3000, unclear, 'When did it start?'))).toBe(TOPIC_LINES.started);
+    expect(LINES.askedBack).toContain(danaText(await game.say(4000, unclear, 'When did it start?')));
+  });
+
+  it.each<[string, string[]]>([
+    ['Trust me, it is fixed', LINES.confirm],
+    ['Merry Christmas, you can pay now', LINES.confirm],
+    ['Sorry, it is not fixed yet', LINES.toldNo],
+    ['Trust me, I am restarting the worker now', ACTION_LINES.restart_worker.doing],
+    ['sorry for my English', LINES.simpler],
+    ['I am new, what should I do?', LINES.sendToSystem],
+    ["Don't trust me", LINES.smallTalk],
+    ['ok boss', LINES.smallTalk],
+    ['my boss is here too', LINES.smallTalk],
+    ["I don't like candles", LINES.smallTalk],
+    ['is this a computer problem?', LINES.smallTalk],
+    ['when it starts again I call you', LINES.smallTalk],
+  ])('"%s" is something else', async (text, pool) => {
+    expect(pool).toContain(await answer(text));
+  });
+
+  it('plain and playful words are English', async () => {
+    const texts = ['Trust me.', 'Merry Christmas!', 'Absolutely.', 'Definitely.', 'Certainly.', 'No worries.', 'Honestly, no.', 'Patience.', 'Breathe.', 'Blame the intern.'];
+    for (const text of texts) expect(LINES.notEnglish, text).not.toContain(await answer(text));
+  });
+
+  it('her new lines are short, ask no yes or no, and show nothing of the system', () => {
+    for (const line of [BOSS_LINES, TOPIC_LINES].flatMap((lines) => Object.values(lines).flat())) {
+      expect(line).not.toMatch(/\b(?:r4[12]|workers?|restart|roll|keys?|releases?|logs?|servers?|deploy|settings?|test)/i);
+      expect(line.split(' ').length, line).toBeLessThanOrEqual(16);
+      if (line.includes('?')) expect(line).toMatch(/ What do I tell him\?$/);
+    }
+  });
+});
+
+const typed = (cause: CauseId = 'bad_release'): Call => ({ ...play(cause).call, mode: 'type' });
+const add = (call: Call, ...events: Call['events']): Call => ({ ...call, events: [...call.events, ...events] });
+
+describe('her boss', () => {
+  const unasked = (t: number, text: string) => ({ type: 'client_said' as const, t, text, replyTo: null });
+
+  it('stands behind her when the last candle is out, and wants the good news later, for both causes', () => {
+    for (const cause of ['bad_release', 'expired_key'] as const) {
+      let call = typed(cause);
+      expect(nudge(call, 20_799)).toBeNull();
+      expect(nudge(call, 20_800)).toEqual(unasked(20_800, BOSS_LINES.notBlinking));
+      call = add(call, nudge(call, 20_800)!);
+      expect(nudge(call, 39_999)).toBeNull();
+      expect(nudge(call, 40_000)).toEqual(unasked(40_000, BOSS_LINES.website));
+      call = add(call, nudge(call, 40_000)!);
+      // Neither counts as one of her two lines into a silence.
+      expect(nudge(call, 64_999)).toBeNull();
+      expect(LINES.stillHere).toContain(danaText([nudge(call, 65_000)!]));
+      call = add(call, nudge(call, 65_000)!);
+      expect(nudge(call, 90_000)).not.toBeNull();
+      expect(nudge(add(call, nudge(call, 90_000)!), 200_000)).toBeNull();
+    }
+  });
+
+  it('comes late when he has to, and then leaves 12 s between', () => {
+    const call = add(typed(), unasked(35_000, BOSS_LINES.notBlinking));
+    expect(nudge(call, 46_999)).toBeNull();
+    expect(nudge(call, 47_000)).toEqual(unasked(47_000, BOSS_LINES.website));
+  });
+
+  it('waits 2.5 s after the last words and the last key, but not for a tool', () => {
+    const spoke = add(typed(), { type: 'client_said', t: 20_000, text: 'Okay.', replyTo: 'a' });
+    expect(nudge(spoke, 22_499)).toBeNull();
+    expect(nudge(spoke, 22_500)).not.toBeNull();
+    expect(nudge(typed(), 23_000, 20_501)).toBeNull();
+    expect(nudge(typed(), 23_000, 20_500)).not.toBeNull();
+    expect(nudge(add(typed(), startAction(typed(), 'roll_back', 20_000)!), 20_800)).toEqual(unasked(20_800, BOSS_LINES.notBlinking));
+  });
+
+  it('stays out of an open question, a repaired shop, and other modes', async () => {
+    const reply = await respond(typed(), { turnId: 'a', text: 'fixed', saidAt: 1000, reading: reading([fixed]) }, () => 1000);
+    expect(nudge(add(typed(), ...reply), 24_000)).toBeNull();
+    const repaired = typed('expired_key');
+    expect(nudge(add(repaired, startAction(repaired, 'restart_worker', 17_000)!), 24_000)).toBeNull();
+    for (const mode of ['talk', 'watch'] as const) expect(nudge({ ...typed(), mode }, 24_000)).toBeNull();
+  });
+
+  const asked = (line: string) => {
+    const game = play();
+    game.add(unasked(21_000, line));
+    return game;
   };
-  const add = (call: Call, ...events: Call['events']): Call => ({ ...call, events: [...call.events, ...events] });
+
+  it('hears what the player tells him, the second time in other words, and it changes nothing', async () => {
+    const game = asked(BOSS_LINES.notBlinking);
+    const chat = vi.fn<TurnAi['chat']>().mockResolvedValue('Model line.');
+    expect(danaText(await game.say(22_000, unclear, 'Tell him to blink', { read: async () => null, chat }))).toBe('I will tell him exactly that.');
+    expect(LINES.smallTalk).toContain(danaText(await game.say(23_000, unclear, 'Tell him to blink')));
+    game.add(unasked(40_000, BOSS_LINES.website));
+    expect(danaText(await game.say(41_000, unclear, 'Tell him to wait'))).toBe('I told him. He is writing it down.');
+    expect(game.state(42_000)).toMatchObject({ trust: 3, claims: [], asking: null });
+    expect(chat).not.toHaveBeenCalled();
+  });
+
+  it.each<[string, string[]]>([
+    ['Tell him it works again', LINES.confirm],
+    ["It's fixed.", LINES.confirm],
+    ["Tell him it's not fixed yet", LINES.toldNo],
+    ['I am checking the logs now', ACTION_LINES.view_logs.doing],
+    ['What should I do?', LINES.sendToSystem],
+    ['What is his name?', LINES.askedBack],
+    ['Are you a robot?', [TOPIC_LINES.computer]],
+  ])('"%s" gets the same answer as always', async (text, pool) => {
+    for (const line of [BOSS_LINES.notBlinking, BOSS_LINES.website]) {
+      expect(pool).toContain(danaText(await takeTurn(asked(line).call, text, 't', () => 23_000)));
+    }
+  });
+
+  it.each(['Yes.', 'y', 'OK', 'Go ahead', 'Correct.', 'Absolutely.', 'Yes, he can write that', 'Tell him yes', 'That is true'])(
+    '"%s" does not let him write that it works: she wants it in plain words', async (text) => {
+      expect(LINES.sayPlainly).toContain(danaText(await takeTurn(asked(BOSS_LINES.website).call, text, 't', () => 41_000)));
+    },
+  );
+
+  it.each(['No', 'Absolutely not', 'Do not write it', 'Tell him to wait', 'He can not write that', 'OK, wait'])('"%s" is passed on to him', async (text) => {
+    expect(danaText(await takeTurn(asked(BOSS_LINES.website).call, text, 't', () => 41_000))).toBe(BOSS_LINES.told[0]);
+  });
+
+  it.each([BOSS_LINES.notBlinking, BOSS_LINES.watched])('after "%s" he blinks at the good news, or closes his eyes', async (line) => {
+    const won = play('expired_key');
+    won.add(unasked(21_000, line));
+    won.act('restart_worker', 22_000);
+    await won.say(27_000, reading([fixed]));
+    expect(danaText(await won.say(28_000, yes))).toBe('It went through. Thank you. My boss just blinked.');
+    expect(won.state(28_000).outcome?.kind).toBe('won');
+
+    const lost = asked(line);
+    const heard = [];
+    for (const t of [22_000, 24_000]) {
+      await lost.say(t, reading([fixed]));
+      heard.push(danaText(await lost.say(t + 1000, yes)));
+    }
+    expect(heard).toEqual(['I just tried. It failed.', 'It failed again. My boss has closed his eyes. Goodbye.']);
+    expect(lost.state(25_000).outcome?.kind).toBe('lost_trust');
+  });
+});
+
+describe('silence', () => {
+  /** Repaired at 4 s, so that her boss has nothing to say. */
+  const quiet = () => add(typed('expired_key'), startAction(typed('expired_key'), 'restart_worker', 0)!);
 
   it('speaks after 25 s, twice at most and never the same line', () => {
-    let call = typed();
-    expect(nudge(call, 24_999)).toBeNull();
-    const first = nudge(call, 25_000)!;
-    expect(first).toEqual({ type: 'client_said', t: 25_000, text: expect.any(String), replyTo: null });
-    expect(nudge(call, 25_000)).toEqual(first);
+    let call = quiet();
+    expect(nudge(call, 28_999)).toBeNull();
+    const first = nudge(call, 29_000)!;
+    expect(first).toEqual({ type: 'client_said', t: 29_000, text: expect.any(String), replyTo: null });
+    expect(nudge(call, 29_000)).toEqual(first);
     call = add(call, first);
-    expect(nudge(call, 49_999)).toBeNull();
-    const second = nudge(call, 50_000)!;
+    expect(nudge(call, 53_999)).toBeNull();
+    const second = nudge(call, 54_000)!;
     expect(danaText([second])).not.toBe(danaText([first]));
     call = add(call, second);
     expect(nudge(call, 200_000)).toBeNull();
   });
 
   it('waits 25 s after the last word and after the end of the last tool', async () => {
-    let call = typed();
+    let call = quiet();
     call = add(call, ...(await respond(call, { turnId: 'a', text: 'hello', saidAt: 10_000, reading: unclear }, () => 11_000)));
     expect(nudge(call, 35_999)).toBeNull();
     expect(nudge(call, 36_000)).not.toBeNull();
@@ -379,7 +540,7 @@ describe('silence', () => {
   });
 
   it('whoever is typing is not silent', () => {
-    const call = typed();
+    const call = quiet();
     expect(nudge(call, 30_000)).not.toBeNull();
     expect(nudge(call, 30_000, 5000)).toEqual(nudge(call, 30_000));
     expect(nudge(call, 30_000, 5001)).toBeNull();

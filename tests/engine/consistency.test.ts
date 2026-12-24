@@ -10,7 +10,7 @@ import { Debrief } from '@/components/debrief/debrief';
 import { readByRules } from '@/lib/claims/rules';
 import { append, buildDebrief, derive, goBack, leave, newCall, nudge, startAction } from '@/lib/engine';
 import type { ActionId, Call, CallEvent, CauseId } from '@/lib/engine';
-import { CAUSE_LINES, LINES } from '@/lib/engine/lines';
+import { BOSS_LINES, CAUSE_LINES, LINES } from '@/lib/engine/lines';
 import { firstFalseFixed } from '@/lib/play/price';
 import { startersFor } from '@/lib/play/starters';
 import { countText, headlineOf, honestNo, storiesOf, takenBack } from '@/lib/play/story';
@@ -192,6 +192,7 @@ const CHECKS = [
 const problems = new Map<string, string[]>();
 let rows = 0;
 let wentBack = 0;
+let bossJokes = 0;
 
 function inspect({ name, call, end, from, before }: Played) {
   const check = (what: (typeof CHECKS)[number], ok: boolean, detail: string) => {
@@ -285,6 +286,8 @@ function inspect({ name, call, end, from, before }: Played) {
   }
 
   let failures = 0;
+  let boss = 0;
+  let lastLine = '';
   let trust = derive(call, 0).trust;
   for (const e of [...call.events].sort((a, b) => a.t - b.t)) {
     const now = trustAt(e.t);
@@ -298,9 +301,25 @@ function inspect({ name, call, end, from, before }: Played) {
     const told = `"${you}" gets "${e.text}"`;
     check(dana, !/\brelease\b/i.test(e.text) || /releas|version|deploy/i.test(you), told);
     check(dana, !CAUSE_LINES.expired_key.includes(e.text) || /\bkey\b/i.test(you), told);
-    check(dana, !LINES.worked.includes(e.text) || worldAt(call, e.t).healthy, told);
-    const again = [...LINES.failedLater, ...LINES.hangUp].includes(e.text);
-    if (again || LINES.failedFirst.includes(e.text)) check(dana, !worldAt(call, e.t).healthy && again === failures > 1, told);
+    const w = worldAt(call, e.t);
+    const { notBlinking, website, told: passedOn, worked, hangUp } = BOSS_LINES;
+    const questions = [notBlinking, website];
+    if (questions.includes(e.text)) {
+      // Each once, in this order, and only in front of a dark shelf.
+      check(dana, e.text === questions[boss] && !w.shelf.some(Boolean), told);
+      boss++;
+    }
+    check(dana, !passedOn.includes(e.text) || questions.includes(lastLine), told);
+    lastLine = e.text;
+    // He blinks, or closes his eyes, exactly when she has said that he does not.
+    if ([...LINES.worked, ...LINES.hangUp].includes(e.text)) check(dana, boss === 0, told);
+    if (e.text === worked || e.text === hangUp) {
+      check(dana, boss > 0, told);
+      bossJokes++;
+    }
+    check(dana, ![...LINES.worked, worked].includes(e.text) || w.healthy, told);
+    const again = [...LINES.failedLater, ...LINES.hangUp, hangUp].includes(e.text);
+    if (again || LINES.failedFirst.includes(e.text)) check(dana, !w.healthy && again === failures > 1, told);
   }
 
   if (!before) return;
@@ -325,6 +344,7 @@ describe('random calls with real sentences', () => {
   it('the calls are worth something', () => {
     expect(rows).toBeGreaterThan(1500);
     expect(wentBack).toBeGreaterThan(100);
+    expect(bossJokes).toBeGreaterThan(100);
   });
 });
 
@@ -366,7 +386,7 @@ describe('the more was said, the smaller it is set', () => {
     const long = await after(FIXED);
     expect(long).toContain('when you said it was fixed');
     expect(long).toContain('Sales lost after you said it was fixed');
-    expect(long.match(/“Everything is fixed/g)).toHaveLength(1);
+    expect(long.split('What Dana wrote')[0]!.match(/“Everything is fixed/g)).toHaveLength(1);
   });
 });
 

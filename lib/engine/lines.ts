@@ -80,7 +80,7 @@ export const LINES = {
   /** Said after anything, so each line must also make sense after an honest update. */
   smallTalk: [
     'We sell candles. This is the one week people buy candles.',
-    'My boss is standing behind me. He is not blinking.',
+    'My inbox is full of candle people. They are not calm.',
     'I hear you. I am staying on the line.',
     'All right. Tell me when something changes.',
     'We need this shop. Just tell me when my customers can pay.',
@@ -194,6 +194,35 @@ export const CAUSE_NOTED = [
   'You think that is the reason. Okay, I will tell my boss.',
   'So that is the problem, you say. I am writing it down.',
 ];
+
+/**
+ * A joke in three beats: her boss wants to hear "fixed", and that tempts the player.
+ * She asks what to tell him, never yes or no, so any sentence may be the answer.
+ */
+export const BOSS_LINES = {
+  notBlinking: 'My boss is standing behind me. He is not blinking. What do I tell him?',
+  /** In the example call nobody waits for an answer. */
+  watched: 'My boss is standing behind me. He is not blinking.',
+  website: 'My boss wants to write "It works again" on our website. What do I tell him?',
+  /** After an answer that is neither a claim nor a question: the first time, and the second. */
+  told: ['I will tell him exactly that.', 'I told him. He is writing it down.'],
+  /** Only when she has said that he is not blinking. */
+  worked: 'It went through. Thank you. My boss just blinked.',
+  hangUp: 'It failed again. My boss has closed his eyes. Goodbye.',
+};
+
+/** What people say to try her out, or to be kind. Each once per call. */
+export const TOPIC_LINES = {
+  computer: 'I am a computer. You still have to fix my shop.',
+  sorry: 'Do not be sorry. Be specific.',
+  trust: 'My boss says that too. Tell me what you see.',
+  boss: 'He is right behind me. He heard that.',
+  blame: 'They did not pick up the phone. You did.',
+  holidays: 'Thank you. It is our busiest week, and our darkest.',
+  candles: 'Good. Then help me sell one.',
+  beginner: 'Honest. I like that. Now look at your system.',
+  started: 'Just before I called you. My customers wrote to me.',
+};
 
 /** Repeatable choice among the lines she has said least. Never the one said just before, if there is another. */
 export function pick(pool: string[], seed: string, spoken: string[]): string {

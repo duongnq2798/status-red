@@ -70,7 +70,7 @@ export function newsIn(parts: string[]): number {
 
 type Tried = Extract<CallEvent, { type: 'client_tried_payment' }>;
 
-const isTry = (e: CallEvent): e is Tried => e.type === 'client_tried_payment';
+export const isTry = (e: CallEvent): e is Tried => e.type === 'client_tried_payment';
 
 /** Every line said so far, without sentences that were taken back or that came after the end. */
 export function linesAt(call: Call, now: number): Line[] {
@@ -91,7 +91,7 @@ const saysFixed = (call: Call, turnId: string): boolean =>
  * Of a long sentence only the words that meant it. If she asked because of unclear
  * words and the player then said it clearly, the clear sentence is the one she acted on.
  */
-function claimBehind(call: Call, tried: Tried, lines: Line[]): Line | null {
+export function claimBehind(call: Call, tried: Tried, lines: Line[]): Line | null {
   const about = derive(call, tried.t - 1).asking?.turnId ?? tried.turnId;
   const asked = !saysFixed(call, about) && saysFixed(call, tried.turnId) ? tried.turnId : about;
   const line = lines.find((l) => l.who === 'you' && l.turnId === asked);

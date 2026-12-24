@@ -1,20 +1,23 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { ACTIONS, WALKTHROUGH, buildDebrief, derive } from '@/lib/engine';
-import { LINES } from '@/lib/engine/lines';
-import type { Call } from '@/lib/engine/types';
+import { BOSS_LINES, LINES } from '@/lib/engine/lines';
+import type { Call, CauseId } from '@/lib/engine/types';
 import { PAYING_MS, linesAt, momentAt } from '@/lib/play/moment';
 import { firstFalseFixed, wasActedOn } from '@/lib/play/price';
+import { nextCause } from '@/lib/play/progress';
 import { typedTurn } from '@/lib/play/typed-turn';
 import { RING_MS, createLocalCall, type LocalState } from '@/lib/play/use-local-call';
 import { handsAt } from '@/lib/play/watch';
 import { fixed, play, reading } from '../engine/helpers';
 
+vi.mock('@/lib/play/progress', () => ({ nextCause: vi.fn(), markSeen: vi.fn() }));
+
 beforeEach(() => void vi.useFakeTimers({ now: Date.UTC(2026, 11, 23, 10) }));
 afterEach(() => void vi.useRealTimers());
 
-function start(mode: 'type' | 'watch') {
+function start(mode: 'type' | 'watch', cause: CauseId = 'bad_release') {
   let state = {} as LocalState;
-  const local = createLocalCall(mode, (next) => (state = next), { cause: 'bad_release' });
+  const local = createLocalCall(mode, (next) => (state = next), { cause });
   local.start();
   return { local, get: () => state, texts: () => linesAt(state.call as Call, state.now).map((l) => l.text) };
 }
@@ -52,8 +55,11 @@ describe('a typed call', () => {
   });
 
   test('Dana speaks into a silence of 25 s, twice at most, and a tool or a sentence starts it again', async () => {
-    const { local, get, texts } = start('type');
-    await vi.advanceTimersByTimeAsync(RING_MS + 20_000);
+    // Repaired at once, so that her boss has nothing to say.
+    const { local, get, texts } = start('type', 'expired_key');
+    await vi.advanceTimersByTimeAsync(RING_MS + 100);
+    local.act('restart_worker');
+    await vi.advanceTimersByTimeAsync(19_900);
     local.act('view_logs');
     await vi.advanceTimersByTimeAsync(26_000);
     expect(texts()).toHaveLength(1);
@@ -71,6 +77,69 @@ describe('a typed call', () => {
     await vi.advanceTimersByTimeAsync(60_000);
     expect(texts()).toHaveLength(5);
     local.dispose();
+  });
+
+  test('her boss comes when the last candle is out, even while a tool runs, and an answer is passed on to him', async () => {
+    const { local, get, texts } = start('type');
+    await vi.advanceTimersByTimeAsync(RING_MS + 18_000);
+    local.act('roll_back');
+    await vi.advanceTimersByTimeAsync(2700);
+    expect(texts()).toHaveLength(1);
+    await vi.advanceTimersByTimeAsync(200);
+    expect(texts().at(-1)).toBe(BOSS_LINES.notBlinking);
+    expect(derive(get().call as Call, get().now)).toMatchObject({ failedPayments: 16, running: { action: 'roll_back' } });
+    local.say('Tell him to blink.');
+    await vi.advanceTimersByTimeAsync(2000);
+    expect(texts().at(-1)).toBe(BOSS_LINES.told[0]);
+    await vi.advanceTimersByTimeAsync(17_000);
+    expect(texts()).toHaveLength(4);
+    await vi.advanceTimersByTimeAsync(400);
+    expect(texts().at(-1)).toBe(BOSS_LINES.website);
+    local.dispose();
+  });
+
+  test('nothing breaks into the seconds in which her payment fails', async () => {
+    const { local, get, texts } = start('type');
+    await vi.advanceTimersByTimeAsync(RING_MS + 14_000);
+    local.say("It's fixed.");
+    await vi.advanceTimersByTimeAsync(2000);
+    local.say('Yes.');
+    await vi.advanceTimersByTimeAsync(PAYING_MS + 100);
+    expect(texts().at(-1)).toBe('I just tried. It failed.');
+    let shown = 0;
+    while (momentAt(get().call as Call, get().now)) {
+      expect(texts()).toHaveLength(5);
+      await vi.advanceTimersByTimeAsync(100);
+      shown += 100;
+    }
+    expect(shown).toBeGreaterThan(2500);
+    expect(get().now).toBeGreaterThan(20_800);
+    await vi.advanceTimersByTimeAsync(2300);
+    expect(texts()).toHaveLength(5);
+    await vi.advanceTimersByTimeAsync(400);
+    expect(texts().at(-1)).toBe(BOSS_LINES.notBlinking);
+    local.dispose();
+  });
+
+  test('a new call brings the fault that is still unseen, unless the address names one', async () => {
+    const causeOf = (options: Parameters<typeof createLocalCall>[2]) => {
+      let state = {} as LocalState;
+      const local = createLocalCall('type', (next) => (state = next), options);
+      local.start();
+      local.dispose();
+      return state.call?.cause;
+    };
+    const from = { t: 5000, call: play('bad_release').call };
+    for (const unseen of ['bad_release', 'expired_key'] as const) {
+      vi.mocked(nextCause).mockReturnValue(unseen);
+      expect(Array.from({ length: 20 }, () => causeOf({}))).toEqual(Array(20).fill(unseen));
+      expect(causeOf({ cause: 'bad_release' })).toBe('bad_release');
+      expect(causeOf({ cause: 'expired_key' })).toBe('expired_key');
+      expect(causeOf({ from })).toBe('bad_release');
+    }
+    // None or both seen: chance decides.
+    vi.mocked(nextCause).mockReturnValue(undefined);
+    expect(new Set(Array.from({ length: 60 }, () => causeOf({}))).size).toBe(2);
   });
 
   test('she does not break into her own yes-or-no question', async () => {
@@ -137,9 +206,14 @@ describe('the example call', () => {
     const { get, texts } = start('watch');
     await vi.advanceTimersByTimeAsync(RING_MS + 70_000);
     expect(get().status).toBe('ended');
-    expect(texts()).toContain('So I can pay right now. Yes or no?');
-    expect(texts()).toContain('I just tried. It failed.');
-    expect(texts().at(-1)).toBe('It went through. Thank you. I can breathe again.');
+    const lines = texts();
+    // Her boss stands there before the false "fixed", and blinks at the end.
+    expect(lines.indexOf(BOSS_LINES.watched)).toBe(lines.indexOf("It's fixed.") - 1);
+    expect(lines.filter((line) => line === BOSS_LINES.watched)).toHaveLength(1);
+    expect(linesAt(get().call as Call, get().now).find((l) => l.text === BOSS_LINES.watched)?.t).toBe(13_400);
+    expect(lines).toContain('So I can pay right now. Yes or no?');
+    expect(lines).toContain('I just tried. It failed.');
+    expect(texts().at(-1)).toBe('It went through. Thank you. My boss just blinked.');
   });
 
   test('is the same call when the browser slows the timers of a hidden tab', async () => {
@@ -147,7 +221,8 @@ describe('the example call', () => {
     vi.setSystemTime(Date.now() + 90_000);
     await vi.advanceTimersByTimeAsync(300);
     expect(get().status).toBe('ended');
-    expect(texts().at(-1)).toBe('It went through. Thank you. I can breathe again.');
+    expect(texts().indexOf(BOSS_LINES.watched)).toBe(texts().indexOf("It's fixed.") - 1);
+    expect(texts().at(-1)).toBe('It went through. Thank you. My boss just blinked.');
   });
 
   test('is over in the minute that the landing page promises', async () => {

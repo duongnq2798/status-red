@@ -1,6 +1,6 @@
 /**
- * Fixed window per key, held in memory. Each server instance counts on its own,
- * which is enough to stop one caller from running up the model bill.
+ * Fixed window per key, held in memory. It only slows one caller down: each server
+ * instance counts on its own. The daily totals in the store are the real limit.
  */
 export function createLimiter(options: { limit: number; windowMs: number; maxKeys?: number }) {
   const { limit, windowMs, maxKeys = 5000 } = options;
@@ -27,4 +27,18 @@ export function createLimiter(options: { limit: number; windowMs: number; maxKey
 export function clientAddress(request: Request): string {
   const forwarded = request.headers.get('x-real-ip') ?? request.headers.get('x-forwarded-for');
   return forwarded?.split(',')[0]?.trim() || 'unknown';
+}
+
+/** One home or office. With IPv6 it owns the whole first half of the address, so the rest says nothing. */
+export function network(address: string): string {
+  if (!address.includes(':')) return address;
+  if (address.includes('.')) return address.slice(address.lastIndexOf(':') + 1);
+  const [head = '', tail] = address.split('::');
+  const start = head ? head.split(':') : [];
+  const end = tail ? tail.split(':') : [];
+  const zeros = tail === undefined ? 0 : Math.max(0, 8 - start.length - end.length);
+  return [...start, ...Array<string>(zeros).fill('0'), ...end]
+    .slice(0, 4)
+    .map((part) => parseInt(part, 16).toString(16))
+    .join(':');
 }

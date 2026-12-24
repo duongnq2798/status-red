@@ -785,7 +785,11 @@
   font-size: max(16px, calc(var(--u) * 1.15));
 }
 
+/* 44 px high under a thumb, and no taller to look at. */
 .scripted a {
+  display: inline-block;
+  margin: -12px -4px;
+  padding: 12px 4px;
   font-weight: 700;
   color: var(--cobalt);
 }
@@ -1030,6 +1034,10 @@
     font-size: 32px;
   }
 
+  .call:not([data-stage='true']) .youSay[data-size='full'] {
+    font-size: min(32px, 6.9vw);
+  }
+
   .youSay[data-size='medium'] {
     font-size: 23px;
   }
@@ -1213,7 +1221,27 @@
   }
 
   .output ol {
-    max-height: 112px;
+    max-height: 76px;
+    padding-bottom: 10px;
+    mask-image: linear-gradient(#000 calc(100% - 12px), transparent);
+  }
+
+  /* No column for the time, so that the newest error is read without scrolling. */
+  .printed {
+    display: block;
+  }
+
+  .printed time {
+    margin-right: 0.5em;
+  }
+
+  /* After the first answer of the system the keys are known, and the box has to be on the screen with it. */
+  .panel:has(.result) .key {
+    min-height: 52px;
+  }
+
+  .panel:has(.result) .key:not([data-running='true']) > span {
+    display: none;
   }
 
   .answer {
@@ -1248,6 +1276,50 @@
   }
 }
 
+/* The narrowest phones: the numbers stay on one row, and no word is cut off. */
+@media (max-width: 380px) {
+  .barButtons > :is(a, button) {
+    justify-content: center;
+    min-width: 44px;
+    padding-inline: 9px;
+  }
+
+  .stats {
+    gap: 6px 8px;
+    font-size: 15px;
+  }
+
+  .count {
+    font-size: 16px;
+  }
+
+  .count b {
+    font-size: 24px;
+  }
+
+  .stat b,
+  .trust b {
+    font-size: 18px;
+  }
+
+  .matches {
+    --match-height: 22px;
+  }
+
+  .key {
+    padding: 4px 8px;
+    column-gap: 6px;
+  }
+
+  .keyIcon {
+    width: 20px;
+  }
+
+  .key b {
+    font-size: 16px;
+  }
+}
+
 /* The shop stays in view while the counter scrolls under it, if the window has room for both. */
 @media (max-width: 940px) and (min-height: 540px) {
   .room {
@@ -1260,6 +1332,13 @@
 /* Otherwise her last line is repeated above the box. */
 @media (max-width: 940px) and (max-height: 539px), (max-height: 460px) {
   .heard {
+    display: block;
+  }
+}
+
+/* So it is while the keyboard of an iPhone is open: it covers the page without making it lower. */
+@media (max-width: 940px) and (pointer: coarse) {
+  .answer[data-writing='true'] .heard {
     display: block;
   }
 }

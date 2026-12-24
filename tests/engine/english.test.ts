@@ -14,13 +14,16 @@ it('every English sentence of the test sets sounds English, however weak', () =>
 it.each([
   'ok', 'done', 'wait', 'yes', 'no', 'so', 'hmm', 'logs', 'view logs', 'roll back', 'rollback', 'restart', 'worker', 'test payment',
   'r41', '401', 'k', 'my name is Nguyễn Văn Minh', 'minh here', "can't talk", 'the bank gateway', 'investigating',
+  'y', 'N', 'n.', 'nah', 'Affirmative.', 'Negative.', 'Restored!',
+  'Trust me.', 'Merry Christmas!', 'Absolutely.', 'Definitely.', 'Certainly.', 'No worries.', 'Honestly, no.', 'Patience.', 'Breathe.', 'Blame the intern.',
+  'My apologies.', 'We apologize.', 'I swear!', 'Happy holidays!', 'Are you human?', 'Be patient.', 'Funny joke.',
 ])('"%s" is English enough', (text) => {
   expect(soundsEnglish(text)).toBe(true);
 });
 
 it.each([
   'xin chào', 'khong', 'toi dang sua loi', 'he thong bi loi', 'co the thanh toan roi', 'khách hàng có thể trả tiền', 'no funciona',
-  'el pago funciona ahora', 'je ne comprends pas', 'das system ist kaputt', '支付成功了', 'saya tidak tahu', 'asdf qwer', '???', '👍',
+  'el pago funciona ahora', 'je ne comprends pas', 'das system ist kaputt', '支付成功了', 'saya tidak tahu', 'pago y listo', 'x', 'asdf qwer', '???', '👍',
 ])('"%s" is not', (text) => {
   expect(soundsEnglish(text)).toBe(false);
 });

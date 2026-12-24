@@ -4,5 +4,6 @@ import { json } from '@/lib/server/http';
 export const dynamic = 'force-dynamic';
 
 export function GET(): Response {
-  return json({ configured: voiceConfig() !== null });
+  const config = voiceConfig();
+  return json({ configured: config !== null, open: config?.open });
 }

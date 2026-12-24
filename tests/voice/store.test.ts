@@ -1,5 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { network } from '@/lib/server/rate-limit';
 import { createMemoryStore, createRedisStore, type Limits } from '@/lib/server/store';
+import { callerId } from '@/lib/server/tokens';
 import { parseHeard, playTurn } from '@/lib/server/turns';
 
 afterEach(() => vi.unstubAllGlobals());
@@ -22,17 +24,30 @@ describe('memory store', () => {
     expect(await store.release('a', limits.day, 8)).toBe(false);
   });
 
-  it('a start that nobody joined frees its line and all but one minute after 90 seconds', async () => {
+  it('a start that nobody joined frees its line after 90 seconds, but keeps its minutes: its agent may still be there', async () => {
     let now = 0;
     const store = createMemoryStore(() => now);
     await store.reserve('a', limits);
     await store.reserve('b', limits);
     now = 90_000;
-    expect(await store.reserve('c', { ...limits, dailyMinutes: 10 })).toBe('ok');
-    expect(await store.reserve('d', { ...limits, dailyMinutes: 17 })).toBe('daily_limit');
+    expect(await store.reserve('c', { ...limits, dailyMinutes: 23 })).toBe('daily_limit');
+    expect(await store.reserve('c', { ...limits, dailyMinutes: 24 })).toBe('ok');
     // Too late to join: another call may have the line by now.
+    await store.create(record('a'));
     await store.join(record('a'));
-    expect(await store.reserve('d', { ...limits, dailyMinutes: 18 })).toBe('ok');
+    expect((await store.read('a'))?.record.joined).toBeUndefined();
+    expect(await store.reserve('d', { ...limits, dailyMinutes: 32 })).toBe('ok');
+  });
+
+  it('forty minutes are five starts, also when nobody ever joins one', async () => {
+    let now = 0;
+    const store = createMemoryStore(() => now);
+    const answers = [];
+    for (let i = 0; i < 10; i++) {
+      now = i * 91_000;
+      answers.push(await store.reserve(`call-${i}`, { ...limits, dailyMinutes: 40 }));
+    }
+    expect(answers).toEqual([...Array(5).fill('ok'), ...Array(5).fill('daily_limit')]);
   });
 
   it('counts the questions to the model by day', async () => {
@@ -50,6 +65,22 @@ describe('memory store', () => {
     expect(await store.tryLock('a')).not.toBeNull();
     now = 3_600_001;
     expect(await store.read('a')).toBeNull();
+  });
+});
+
+describe('one caller', () => {
+  it('is one IPv4 address, or one IPv6 home network', () => {
+    expect(network('203.0.113.7')).toBe('203.0.113.7');
+    expect(network('::ffff:203.0.113.7')).toBe('203.0.113.7');
+    expect(network('2001:db8:1:2:aaaa:bbbb:cccc:dddd')).toBe('2001:db8:1:2');
+    expect(network('2001:0db8:0001:0002::1')).toBe('2001:db8:1:2');
+    expect(network('2001:db8::1')).toBe('2001:db8:0:0');
+    expect(network('unknown')).toBe('unknown');
+  });
+
+  it('is stored as a keyed hash', () => {
+    expect(callerId('203.0.113.7', 'secret')).toMatch(/^[\w-]{22}$/);
+    expect(callerId('203.0.113.7', 'secret')).not.toBe(callerId('203.0.113.7', 'other'));
   });
 });
 
@@ -87,11 +118,26 @@ describe('Redis store', () => {
     await store.release('a', limits.day, 5);
     const args = sent.filter(([command]) => command === 'EVAL').map(([, , ...rest]) => rest);
     expect(args).toEqual([
-      [2, 'sr:live', 'sr:minutes:2026-12-23', 0, 90_000, 2, 8, 16, 'new:2026-12-23:a', 'new:2026-12-23:', 7],
+      [2, 'sr:live', 'sr:minutes:2026-12-23', 0, 90_000, 2, 8, 16, 'new:2026-12-23:a'],
       [1, 'sr:live', 'new:2026-12-23:a', 540_000, 'a'],
       [2, 'sr:live', 'sr:minutes:2026-12-23', 'a', 5, 'new:2026-12-23:a'],
     ]);
     expect(sent[2]).toEqual(['SET', 'sr:call:a', JSON.stringify({ ...record('a'), joined: true }), 'KEEPTTL']);
+  });
+
+  it('counts a caller without the code a second time, under a name of their own', async () => {
+    const sent: any[] = [];
+    vi.stubGlobal('fetch', async (_: string, init: RequestInit) => {
+      sent.push(JSON.parse(String(init.body)));
+      return Response.json({ result: 'caller_limit' });
+    });
+    const store = createRedisStore('https://kv.example', 't', () => 0);
+    expect(await store.reserve('a', { ...limits, caller: { id: 'who', minutes: 24 } })).toBe('caller_limit');
+    await store.release('a', limits.day, 5, 'who');
+    expect(sent.map(([, , ...rest]) => rest)).toEqual([
+      [3, 'sr:live', 'sr:minutes:2026-12-23', 'sr:minutes:2026-12-23:who', 0, 90_000, 2, 8, 16, 'new:2026-12-23:a', 24],
+      [3, 'sr:live', 'sr:minutes:2026-12-23', 'sr:minutes:2026-12-23:who', 'a', 5, 'new:2026-12-23:a'],
+    ]);
   });
 
   it('reads a call back and reports errors', async () => {

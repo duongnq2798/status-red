@@ -3,14 +3,19 @@
 /** A typed or watched call. The engine runs here, in the browser. */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { remoteAi } from '@/lib/claims/remote';
+import { BOSS_LINES } from '@/lib/engine/lines';
 import { WALKTHROUGH, append, derive, leave, newCall, nudge, startAction } from '@/lib/engine';
 import type { ActionId, Call, CallEvent, CauseId, TurnAi } from '@/lib/engine/types';
+import { momentAt } from './moment';
+import { nextCause } from './progress';
 import type { CallSession } from './session';
 import { isUnfinished } from './starters';
 import { typedTurn } from './typed-turn';
 import { watchCall, watchTurnId } from './watch';
 
 const TICK_MS = 100;
+/** In the example call the boss appears between "Rollback complete" and "It's fixed.": he is why it is said. */
+const WATCH_BOSS_AT_MS = 13_400;
 /** The phone rings before Dana speaks. As long is the pause after going back. */
 export const RING_MS = 1800;
 
@@ -37,6 +42,7 @@ export function createLocalCall(
   let thinking = false;
   let turns = 0;
   let step = 0;
+  let bossSeen = false;
   /** Said in the pause after going back: it waits there until the call is live. */
   let early: string | null = null;
   /** Her silence counts from here if nothing newer was said. */
@@ -62,8 +68,12 @@ export function createLocalCall(
       stop();
       return set({ now: outcome.t, status: 'ended', replying: false });
     }
-    const intoSilence = thinking ? null : nudge(call, t, lastKeyAt);
-    if (intoSilence) return add(call, [intoSilence]);
+    if (mode === 'type') {
+      // Nothing may break into the seconds in which she tries to pay and says how it went.
+      if (momentAt(call, t)) lastKeyAt = t;
+      const unasked = thinking ? null : nudge(call, t, lastKeyAt);
+      if (unasked) return add(call, [unasked]);
+    }
     set({ now: t, status: 'live', replying: thinking || call.events.some((e) => e.t > t) });
     const words = early;
     early = null;
@@ -97,8 +107,13 @@ export function createLocalCall(
 
   /** Steps happen at their own second even when the browser's timers run late. */
   async function playScript() {
-    for (let next = WALKTHROUGH.steps[step]; next && next.at <= now() && !thinking; next = WALKTHROUGH.steps[step]) {
+    for (let next = WALKTHROUGH.steps[step]; next && !thinking; next = WALKTHROUGH.steps[step]) {
       const { at } = next;
+      if (!bossSeen && state.call && at > WATCH_BOSS_AT_MS && now() >= WATCH_BOSS_AT_MS) {
+        bossSeen = true;
+        add(state.call, [{ type: 'client_said', t: WATCH_BOSS_AT_MS, text: BOSS_LINES.watched, replyTo: null }]);
+      }
+      if (at > now()) return;
       step += 1;
       if ('say' in next) {
         await hear(next.say, watchTurnId(step), () => at);
@@ -113,8 +128,9 @@ export function createLocalCall(
     start(): void {
       if (timer) return;
       zero = Date.now() + RING_MS - start;
-      const call =
-        options.from?.call ?? (mode === 'watch' ? watchCall(zero) : newCall({ mode, cause: options.cause, nowUnix: zero }));
+      const fresh = () =>
+        mode === 'watch' ? watchCall(zero) : newCall({ mode, cause: options.cause ?? nextCause(), nowUnix: zero });
+      const call = options.from?.call ?? fresh();
       timer = setInterval(() => {
         refresh();
         if (mode === 'watch' && state.status === 'live') void playScript();

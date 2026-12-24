@@ -5,10 +5,13 @@ import { curly } from '@/lib/play/quotes';
 import { clockText } from '@/lib/play/tool-output';
 import s from './call.module.css';
 
-type Size = 'large' | 'medium' | 'line' | 'small' | 'tiny';
+type Size = 'large' | 'full' | 'medium' | 'line' | 'small' | 'tiny';
 
-/** The most letters for each size. More would run down into the light, where white words are hard to read. */
-const YOU: [Size, number][] = [['large', 22], ['medium', 50], ['small', Infinity]];
+/**
+ * The most letters for each size. More would run down into the light, where white words are hard to read.
+ * `full` is as large as `large`, but not on a phone, where it would need a second line.
+ */
+const YOU: [Size, number][] = [['large', 14], ['full', 22], ['medium', 50], ['small', Infinity]];
 const DANA: [Size, number][] = [['large', 35], ['medium', 84], ['small', 130], ['tiny', Infinity]];
 /** Under a very large sentence of the player's, or a long one, hers stays on one line while it can. */
 const DANA_BELOW: [Size, number][] = [['large', 35], ['line', 44], ['small', 130], ['tiny', Infinity]];

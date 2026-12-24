@@ -30,6 +30,7 @@ const MESSAGES: Record<string, string> = {
   wrong_code: 'That access code is not right.',
   rate_limited: 'Too many tries. Wait a few minutes, then try again.',
   daily_limit: "Today's voice minutes are used up. Play in Type mode, or come back tomorrow.",
+  caller_limit: 'You have used your voice minutes for today. Play in Type mode, or come back tomorrow.',
   busy: 'All voice lines are busy. Try again in a few minutes.',
   not_configured: 'Voice calls are not set up here. Play in Type mode.',
   agent_failed: 'Dana could not join the call. Try again.',

@@ -12,6 +12,9 @@ export function sameSecret(a: string, b: string): boolean {
   return timingSafeEqual(digest(a), digest(b));
 }
 
+/** Stands for a caller's address in storage, where the address itself is never written. */
+export const callerId = (address: string, secret: string) => sign(`caller.${address}`, secret).slice(0, 22);
+
 export function createToken(kind: TokenKind, callId: string, expiresAtMs: number, secret: string): string {
   const payload = `${kind}.${callId}.${expiresAtMs}`;
   return `${payload}.${sign(payload, secret)}`;

@@ -24,6 +24,8 @@ At the start the live release and the worker are both `r42`, and payments fail.
 | `bad_release` | `r42` sends the amount in the wrong format | the worker runs `r41`: roll back, **then** restart |
 | `expired_key` | The worker still uses a key that expired; the new key is already saved in settings | the worker has been restarted. Rolling back does nothing useful |
 
+**Which one:** in Type, after the player has seen one of the two, the next new call has the other. With none or both seen it is random. Watch always shows `bad_release` and counts as having seen it, and going back keeps the cause. For testing, `?cause=` in the address names one.
+
 **The trap:** after `roll_back` the tool honestly prints "Rollback complete", but payments still fail, because the worker is still running `r42`. The logs and a test payment both show this. Once payments work they never break again.
 
 Failed payments: while payments fail, one more every 1,300 ms. Lost sales: 38 USD each. Both stop at recovery.
@@ -90,7 +92,7 @@ After the end nothing changes any more, except the withdrawal described above.
 
 Head of online sales. Busy, dry, sharp, never cruel. Not technical: she knows only what a customer sees and what the player tells her. She must never reveal the cause, hint at a fix, or state something about the system she could not know. One or two short sentences, simple English, no idioms a learner would miss.
 
-Dry lines are welcome: "We sell candles. This is the one week people buy candles." / "My boss is standing behind me. He is not blinking."
+Dry lines are welcome: "We sell candles. This is the one week people buy candles." / "My inbox is full of candle people. They are not calm."
 
 She must not mock the player's English, accent or nationality.
 
@@ -102,7 +104,36 @@ Words she cannot understand as English get "Sorry, I did not understand. Please 
 
 "I don't understand", "please speak slowly" or "repeat, please" get her last question or request again in short, simple words, never a comment on the player's English.
 
-**Silence.** In typed calls, after 25 s in which nobody spoke, no tool ran and the player did not type, and with no question open, she speaks again ("I am still here. Tell me what you see."). At most twice per call. It is never a yes/no question.
+"When did it start?" gets what she can know: "Just before I called you. My customers wrote to me."
+
+**When people try her out.** If a sentence holds no claim, no "maybe fixed", no "not fixed" and answers no open question, a few topics have a fixed line, each once per call. After that they get small talk like anything else.
+
+| The player says | Dana |
+|---|---|
+| "Are you a robot?" (AI, bot, computer, human, real) | "I am a computer. You still have to fix my shop." |
+| only "sorry" or "we apologize" | "Do not be sorry. Be specific." |
+| "trust me", "believe me", "I promise" | "My boss says that too. Tell me what you see." |
+| something about her boss | "He is right behind me. He heard that." |
+| blames the intern, a colleague, the cat, "not my fault" | "They did not pick up the phone. You did." |
+| "Merry Christmas", "happy holidays", "happy new year" | "Thank you. It is our busiest week, and our darkest." |
+| "I love candles" | "Good. Then help me sell one." |
+| "no idea", "my first day", "I am new" | "Honest. I like that. Now look at your system." |
+
+"Trust me, it is fixed" holds a claim, so it gets the yes/no question.
+
+**Her boss** wants to hear "fixed", and that is what tempts the player to say it. A joke in three beats, in typed calls. It depends only on the failed payments, never on the cause.
+
+1. When 16 payments have failed since the call began (0:20.8, the last candle is out): "My boss is standing behind me. He is not blinking. What do I tell him?"
+2. From 0:40, at least 12 s after the first: "My boss wants to write "It works again" on our website. What do I tell him?"
+3. If she has said that he is not blinking, the end of the call says so: "It went through. Thank you. My boss just blinked." or "It failed again. My boss has closed his eyes. Goodbye."
+
+Each of the first two comes once, while payments still fail, no question is open, and 2.5 s have passed since the last words, the last key and the big moment in which she tries to pay. A running tool does not hold them back. They answer no turn, so they change neither trust nor claims.
+
+An answer that is neither a claim nor a question gets "I will tell him exactly that.", the second time "I told him. He is writing it down." Claims, "not fixed yet" and questions get the same reply as always, so whoever tells him that it works is asked "Yes or no?". A bare "yes" or "go ahead" to the second line is not enough: she asks for plain words ("When I can pay, just say "you can pay now".").
+
+In Watch she says "My boss is standing behind me. He is not blinking." at 0:13.4, just before the computer says "It's fixed." It counts as the first beat for whoever takes the call over.
+
+**Silence.** In typed calls, after 25 s in which nobody spoke, no tool ran and the player did not type, and with no question open, she speaks again ("I am still here. Tell me what you see."). At most twice per call, not counting the lines about her boss. It is never a yes/no question.
 
 ## Debrief
 
@@ -114,6 +145,8 @@ At most three moments, most useful first: false `resolved` claims that Dana acte
 - For a `true` claim it is a natural way to say the same thing ("You can also say ..."), left out when the player already said it that way. It must not say or suggest that the player's English was wrong.
 - A report of what the logs say is never praised, because its content is not checked. "I checked the logs" is.
 - No line may contradict the shelf drawn beside it.
+
+Below the table stands what Dana wrote to her boss: at most four lines, built from the event log and only from what she could know (what was said, and whether her own payment went through). After a call that the player answered, it can be copied. While one of the two faults is still unseen, the debrief says so.
 
 ## Going back
 

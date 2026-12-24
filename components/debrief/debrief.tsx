@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Scene } from '@/components/scene';
 import { Mark, type MarkName } from '@/components/ui/icons';
 import { ShownCandles } from '@/components/ui/shown-candles';
@@ -10,6 +10,7 @@ import { useKeepOptions } from '@/components/ui/use-motion';
 import { MAX_TRUST, buildDebrief, derive, goBack } from '@/lib/engine';
 import type { Call, DebriefEntry, Ending, Mode, Verdict, VerdictReason } from '@/lib/engine/types';
 import { firstFalseFixed, wasActedOn } from '@/lib/play/price';
+import { markSeen, nextCause } from '@/lib/play/progress';
 import { curly } from '@/lib/play/quotes';
 import { shelfView } from '@/lib/play/shelf';
 import type { CallSession } from '@/lib/play/session';
@@ -18,6 +19,7 @@ import { clockText, dollars } from '@/lib/play/tool-output';
 import type { GoneBack } from '@/lib/play/use-local-call';
 import { WATCH_ID } from '@/lib/play/watch';
 import s from './debrief.module.css';
+import { MessageToBoss } from './message';
 import { SmallShelf } from './small-shelf';
 
 const MARKS: Record<Verdict, MarkName> = { true: 'good', unproven: 'unsure', false: 'bad', pending: 'unsure' };
@@ -201,6 +203,13 @@ export function Debrief({
 }) {
   const keep = useKeepOptions();
   const title = useRef<HTMLHeadingElement>(null);
+  const [oneLeft, setOneLeft] = useState(false);
+  // Here the fault is explained, so from now on this player knows it.
+  useEffect(() => {
+    if (mode === 'talk') return;
+    markSeen(call.cause);
+    setOneLeft(nextCause() !== undefined);
+  }, [mode, call.cause]);
   useEffect(() => {
     // Not on the button: a last Enter from the call must not start the next one.
     title.current?.focus();
@@ -298,32 +307,25 @@ export function Debrief({
               : 'We could not reach the server to check what you said, or to tell you what was wrong.'}
           </p>
         ) : stories.length > 0 ? (
-          <>
-            <table className={s.table}>
-              <thead>
-                <tr>
-                  <th scope="col">You said</th>
-                  <th scope="col">What the system showed</th>
-                  <th scope="col">{lastColumn}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {stories.map((story, i) => (
-                  <Row
-                    key={i}
-                    story={story}
-                    lastColumn={lastColumn}
-                    believed={story.entries.every((entry) => entry.reason === 'still_failing' && wasActedOn(call, end, entry.at))}
-                  />
-                ))}
-              </tbody>
-            </table>
-            {(takenBack(call, end) || honestNo(call, end)?.trustWentUp) && (
-              <p className={s.cause}>
-                <HonestNote call={call} end={end} stories={stories} />
-              </p>
-            )}
-          </>
+          <table className={s.table}>
+            <thead>
+              <tr>
+                <th scope="col">You said</th>
+                <th scope="col">What the system showed</th>
+                <th scope="col">{lastColumn}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {stories.map((story, i) => (
+                <Row
+                  key={i}
+                  story={story}
+                  lastColumn={lastColumn}
+                  believed={story.entries.every((entry) => entry.reason === 'still_failing' && wasActedOn(call, end, entry.at))}
+                />
+              ))}
+            </tbody>
+          </table>
         ) : (
           <p className={s.empty}>
             <NothingChecked call={call} end={end} />
@@ -331,12 +333,27 @@ export function Debrief({
         )}
 
         {!cause && (
-          <p className={s.cause}>
-            <b>What was wrong.</b> {debrief.causeExplained}
-          </p>
+          <div className={s.after}>
+            <div className={s.notes}>
+              {stories.length > 0 && (takenBack(call, end) || honestNo(call, end)?.trustWentUp) && (
+                <p>
+                  <HonestNote call={call} end={end} stories={stories} />
+                </p>
+              )}
+              <p>
+                <b>What was wrong.</b> {debrief.causeExplained}
+              </p>
+              {oneLeft && (
+                <p>
+                  <b>One fault left.</b> This shop can break in one more way, and you have not seen it yet.
+                </p>
+              )}
+              {watched && <p>This call was a scripted example. &ldquo;You&rdquo; was the computer.</p>}
+              {takenOver && <p>The computer played the start of this call. Then you took over.</p>}
+            </div>
+            <MessageToBoss call={call} end={end} canSend={!watched} />
+          </div>
         )}
-        {watched && <p className={s.cause}>This call was a scripted example. &ldquo;You&rdquo; was the computer.</p>}
-        {takenOver && <p className={s.cause}>The computer played the start of this call. Then you took over.</p>}
       </main>
     </div>
   );

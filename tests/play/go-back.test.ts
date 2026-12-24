@@ -1,7 +1,7 @@
 /** Going back as the player sees it: the pause, and then the same call from that second on. */
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { WALKTHROUGH, buildDebrief, derive, goBack } from '@/lib/engine';
-import { LINES } from '@/lib/engine/lines';
+import { BOSS_LINES, LINES } from '@/lib/engine/lines';
 import type { Call } from '@/lib/engine/types';
 import { linesAt, momentAt } from '@/lib/play/moment';
 import { shelfView } from '@/lib/play/shelf';
@@ -183,7 +183,10 @@ describe('going back in a typed call', () => {
   test("Dana's silence begins again with the call, not with what was said before", async () => {
     const back = goBack((await careless()).call())!;
     const game = start('type', back);
-    await wait(RING_MS + 24_000);
+    await wait(RING_MS);
+    // Repaired, so that her boss has nothing to say.
+    game.local.act('restart_worker');
+    await wait(4000 + 24_000);
     expect(game.texts()).toHaveLength(3);
     await wait(1100);
     expect(game.texts()).toHaveLength(4);
@@ -211,9 +214,9 @@ test('whoever is typing is not silent', async () => {
   const game = start('type');
   await wait(RING_MS + 20_000);
   game.local.typing();
-  await wait(24_000);
+  await wait(2300);
   expect(game.texts()).toHaveLength(1);
-  await wait(1200);
-  expect(game.texts()).toHaveLength(2);
+  await wait(300);
+  expect(game.texts()).toEqual([expect.any(String), BOSS_LINES.notBlinking]);
   game.local.dispose();
 });

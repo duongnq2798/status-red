@@ -13,6 +13,8 @@ export interface CallRecord {
   agentId?: string;
   /** The browser or the player's voice has reached the call. */
   joined?: boolean;
+  /** Whose own minutes the call also counts against, when no code was needed. Never the address itself. */
+  caller?: string;
 }
 
 /** `superseded` hides a half-heard turn that a longer version of the same sentence replaced. */
@@ -30,9 +32,11 @@ export interface Limits {
   minutes: number;
   dailyMinutes: number;
   maxLive: number;
+  /** One address may use this many of the day's minutes. */
+  caller?: { id: string; minutes: number };
 }
 
-export type Reservation = 'ok' | 'busy' | 'daily_limit';
+export type Reservation = 'ok' | 'busy' | 'daily_limit' | 'caller_limit';
 
 export interface Store {
   create(record: CallRecord): Promise<void>;
@@ -42,12 +46,15 @@ export interface Store {
   setAgent(record: CallRecord, agentId: string): Promise<void>;
   /** Null when the lock is held by someone else. */
   tryLock(id: string): Promise<(() => Promise<void>) | null>;
-  /** Holds a line and the minutes of a whole call, but gives them back when nobody joins in time. */
+  /** Holds a line and the minutes of a whole call. The line is free again when nobody joins in time. */
   reserve(callId: string, limits: Limits): Promise<Reservation>;
-  /** Someone is on the call, so it keeps its line for as long as it can last. */
-  join(record: CallRecord): Promise<void>;
+  /**
+   * Someone is on the call, so it keeps its line for as long as it can last.
+   * Too late for the line, it is marked only when it is `ending`, or its agent would never be stopped.
+   */
+  join(record: CallRecord, ending?: boolean): Promise<void>;
   /** Frees the live slot and returns minutes. True only for the first caller. */
-  release(callId: string, day: string, minutesBack: number): Promise<boolean>;
+  release(callId: string, day: string, minutesBack: number, caller?: string): Promise<boolean>;
   /** Counts one question to the model and returns the day's total. */
   countModelCall(day: string): Promise<number>;
 }
@@ -57,15 +64,13 @@ export const CALL_TTL_MS = 60 * 60 * 1000;
 export const JOIN_WITHIN_MS = 90_000;
 /** After this long a call no longer counts as live, whatever happened to it. */
 export const LIVE_MS = 9 * 60 * 1000;
-/** An agent alone in its channel leaves within a minute, so that is what a start nobody joined has cost. */
-const LAPSED_MINUTES = 1;
 const LOCK_TTL_MS = 15_000;
 
 export function createMemoryStore(now: () => number = Date.now): Store {
   const calls = new Map<string, { record: CallRecord; entries: Entry[]; expires: number }>();
   const locks = new Map<string, { owner: symbol; expires: number }>();
-  /** `back`: the minutes to return when it lapses. */
-  const live = new Map<string, { expires: number; day: string; back: number }>();
+  /** When each line is free again. */
+  const live = new Map<string, number>();
   const minutes = new Map<string, number>();
   const modelCalls = new Map<string, number>();
 
@@ -75,11 +80,7 @@ export function createMemoryStore(now: () => number = Date.now): Store {
   };
   const locked = (id: string) => (locks.get(id)?.expires ?? 0) > now();
   const prune = () => {
-    for (const [id, { expires, day, back }] of live) {
-      if (expires > now()) continue;
-      live.delete(id);
-      minutes.set(day, (minutes.get(day) ?? 0) - back);
-    }
+    for (const [id, expires] of live) if (expires <= now()) live.delete(id);
     for (const [id, call] of calls) if (call.expires <= now()) calls.delete(id);
   };
 
@@ -111,20 +112,28 @@ export function createMemoryStore(now: () => number = Date.now): Store {
       if (live.size >= limits.maxLive) return 'busy';
       const used = minutes.get(limits.day) ?? 0;
       if (used + limits.minutes > limits.dailyMinutes) return 'daily_limit';
+      if (limits.caller) {
+        const key = `${limits.day}:${limits.caller.id}`;
+        const own = (minutes.get(key) ?? 0) + limits.minutes;
+        if (own > limits.caller.minutes) return 'caller_limit';
+        minutes.set(key, own);
+      }
       minutes.set(limits.day, used + limits.minutes);
-      live.set(callId, { expires: now() + JOIN_WITHIN_MS, day: limits.day, back: limits.minutes - LAPSED_MINUTES });
+      live.set(callId, now() + JOIN_WITHIN_MS);
       return 'ok';
     },
-    async join(record) {
-      const line = live.get(record.id);
-      if (line) live.set(record.id, { ...line, expires: record.startedAtUnix + LIVE_MS, back: 0 });
+    async join(record, ending) {
+      if (live.has(record.id)) live.set(record.id, record.startedAtUnix + LIVE_MS);
+      else if (!ending) return;
       const call = find(record.id);
       if (call) call.record.joined = true;
     },
-    async release(callId, day, minutesBack) {
+    async release(callId, day, minutesBack, caller) {
       prune();
       if (!live.delete(callId)) return false;
-      minutes.set(day, Math.max(0, (minutes.get(day) ?? 0) - minutesBack));
+      for (const key of caller ? [day, `${day}:${caller}`] : [day]) {
+        minutes.set(key, Math.max(0, (minutes.get(key) ?? 0) - minutesBack));
+      }
       return true;
     },
     async countModelCall(day) {
@@ -142,18 +151,20 @@ const KEY = {
   lock: (id: string) => `sr:lock:${id}`,
   live: 'sr:live',
   modelCalls: (day: string) => `sr:model:${day}`,
-  minutes: (day: string) => `sr:minutes:${day}`,
+  minutes: (day: string, caller?: string) => `sr:minutes:${day}${caller ? `:${caller}` : ''}`,
 };
 /** Its name among the live calls until someone joins. The day says where its minutes go back to. */
 const unjoined = (day: string, id = '') => `new:${day}:${id}`;
 
 // Scripts, because each check and its change must not be split by another request.
-const RESERVE = `for _, name in ipairs(redis.call('ZRANGEBYSCORE', KEYS[1], '-inf', ARGV[1])) do
-  if string.sub(name, 1, string.len(ARGV[7])) == ARGV[7] then redis.call('DECRBY', KEYS[2], ARGV[8]) end
-  redis.call('ZREM', KEYS[1], name)
-end
+const RESERVE = `redis.call('ZREMRANGEBYSCORE', KEYS[1], '-inf', ARGV[1])
 if redis.call('ZCARD', KEYS[1]) >= tonumber(ARGV[3]) then return 'busy' end
 if tonumber(redis.call('GET', KEYS[2]) or '0') + tonumber(ARGV[4]) > tonumber(ARGV[5]) then return 'daily_limit' end
+if KEYS[3] then
+  if tonumber(redis.call('GET', KEYS[3]) or '0') + tonumber(ARGV[4]) > tonumber(ARGV[7]) then return 'caller_limit' end
+  redis.call('INCRBY', KEYS[3], ARGV[4])
+  redis.call('EXPIRE', KEYS[3], 172800)
+end
 redis.call('INCRBY', KEYS[2], ARGV[4])
 redis.call('EXPIRE', KEYS[2], 172800)
 redis.call('ZADD', KEYS[1], ARGV[2], ARGV[6])
@@ -164,6 +175,7 @@ redis.call('ZADD', KEYS[1], ARGV[2], ARGV[3])
 return 1`;
 const RELEASE = `if redis.call('ZREM', KEYS[1], ARGV[1], ARGV[3]) == 0 then return 0 end
 redis.call('DECRBY', KEYS[2], ARGV[2])
+if KEYS[3] then redis.call('DECRBY', KEYS[3], ARGV[2]) end
 return 1`;
 const UNLOCK = `if redis.call('GET', KEYS[1]) == ARGV[1] then return redis.call('DEL', KEYS[1]) end
 return 0`;
@@ -229,18 +241,22 @@ export function createRedisStore(url: string, token: string, now: () => number =
       };
     },
     async reserve(callId, limits) {
+      const { caller } = limits;
+      const keys = [KEY.live, KEY.minutes(limits.day), ...(caller ? [KEY.minutes(limits.day, caller.id)] : [])];
       return (await run(
-        'EVAL', RESERVE, 2, KEY.live, KEY.minutes(limits.day),
+        'EVAL', RESERVE, keys.length, ...keys,
         now(), now() + JOIN_WITHIN_MS, limits.maxLive, limits.minutes, limits.dailyMinutes, unjoined(limits.day, callId),
-        unjoined(limits.day), limits.minutes - LAPSED_MINUTES,
+        ...(caller ? [caller.minutes] : []),
       )) as Reservation;
     },
-    async join(record) {
-      await run('EVAL', JOIN, 1, KEY.live, unjoined(record.day, record.id), record.startedAtUnix + LIVE_MS, record.id);
+    async join(record, ending) {
+      const joined = await run('EVAL', JOIN, 1, KEY.live, unjoined(record.day, record.id), record.startedAtUnix + LIVE_MS, record.id);
+      if (joined !== 1 && !ending) return;
       await run('SET', KEY.call(record.id), JSON.stringify({ ...record, joined: true }), 'KEEPTTL');
     },
-    async release(callId, day, minutesBack) {
-      return (await run('EVAL', RELEASE, 2, KEY.live, KEY.minutes(day), callId, minutesBack, unjoined(day, callId))) === 1;
+    async release(callId, day, minutesBack, caller) {
+      const keys = [KEY.live, KEY.minutes(day), ...(caller ? [KEY.minutes(day, caller)] : [])];
+      return (await run('EVAL', RELEASE, keys.length, ...keys, callId, minutesBack, unjoined(day, callId))) === 1;
     },
     async countModelCall(day) {
       const [count] = await pipeline(['INCR', KEY.modelCalls(day)], ['EXPIRE', KEY.modelCalls(day), 172_800]);

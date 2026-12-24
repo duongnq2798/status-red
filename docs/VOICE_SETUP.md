@@ -28,7 +28,9 @@ Fill these in yourself, in `.env.local` or in your host's settings. Never paste 
 | `PUBLIC_BASE_URL` | The https address of this app, for example `https://status-red.example.com` |
 | `CALL_SIGNING_SECRET` | Long random text, at least 16 characters. Make one with `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"` |
 | `VOICE_ACCESS_CODE` | What a judge types to start a call. At least 12 characters, or voice stays off: calls spend your Agora minutes. |
-| `VOICE_DAILY_MINUTES` | Optional, 120 if empty. Only a number, 8 or more, or voice stays off. A call sets 8 aside and gives back what it did not use. When nobody joins within 90 seconds it gives back 7 and frees its line. The count restarts at 00:00 UTC. |
+| `VOICE_OPEN` | Optional. `1` lets anyone call without the code. Then one address (one home or office) gets at most 24 minutes a day, so one visitor cannot use up the day for everybody. At most two such calls run at once: the third line is kept for somebody with the code. The address is stored only as a keyed hash, for two days. Set `VOICE_DAILY_MINUTES` to what you are ready to pay for. |
+| `VOICE_OPEN_MINUTES` | Optional, only with `VOICE_OPEN=1`. Calls without the code are refused once this many of the day's minutes are used, also when calls with the code used them. The rest is kept for the code. |
+| `VOICE_DAILY_MINUTES` | Optional, 120 if empty. Only a number, 8 or more, or voice stays off. A call sets 8 aside and gives back what it did not use. When nobody joins within 90 seconds it frees its line, but the 8 minutes stay spent, because its agent may still be there. The count restarts at 00:00 UTC. |
 | `KV_REST_API_URL`, `KV_REST_API_TOKEN` | Upstash Redis (REST). Required on Vercel. Leave empty on one local server. |
 | `VOICE_DEBUG` | `1` for the first calls, then remove it. Logs the shape of Agora's requests, never the words or keys. |
 

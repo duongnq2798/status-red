@@ -74,8 +74,10 @@ export function Landing() {
         <main className={s.pitch}>
           <h1>Don&rsquo;t say it&rsquo;s fixed until it is.</h1>
           <p>
-            Repair a candle shop&rsquo;s checkout while the client is on the phone, in English. When you say it works, she
-            tries to pay.
+            English practice for IT students.{' '}
+            <span className={s.how}>
+              Repair a candle shop&rsquo;s checkout while the client is on the phone. When you say it works, she tries to pay.
+            </span>
           </p>
         </main>
       </section>
@@ -105,7 +107,7 @@ export function Landing() {
           <Link className={s.talk} href={keep(voiceReady === false ? '/play?mode=type' : '/play?mode=talk')} onClick={pressed}>
             <Microphone className={s.microphone} />
             <b>Talk</b>
-            <span>{voiceReady === false ? 'Voice is not set up here. Type instead.' : 'Speak to Dana out loud.'}</span>
+            <span>{voiceReady === false ? 'Voice is not set up here. Type instead.' : 'Speak to Dana out loud. Live voice by Agora.'}</span>
           </Link>
         </nav>
         <p className={s.fiction}>Dana Reyes and Harbor Lane Candles are fictional.</p>

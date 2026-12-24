@@ -254,13 +254,58 @@
   }
 
   .counter .talk {
-    column-gap: 12px;
+    column-gap: 10px;
     padding: 12px 18px;
     border-radius: 46px;
   }
 
   .microphone {
-    width: 24px;
-    height: 28px;
+    grid-row: 1;
+    width: 20px;
+    height: 24px;
+  }
+
+  /* The whole width of the key for the line under its name. */
+  .counter .talk span {
+    grid-column: 1 / -1;
+  }
+}
+
+/* A phone held sideways: the three keys come before what the shelf means, and all of them are on the first screen. */
+@media (max-height: 460px) {
+  .room {
+    min-height: 260px;
+  }
+
+  .pitch {
+    top: 58px;
+  }
+
+  .pitch h1 {
+    max-width: none;
+  }
+
+  .how {
+    display: none;
+  }
+
+  .counter {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .ways {
+    order: -1;
+    grid-template-columns: 1.25fr 1fr 1fr;
+  }
+
+  .counter a {
+    grid-column: auto;
+    min-height: 76px;
+    padding-block: 8px;
+  }
+
+  .captions {
+    margin: 14px 0 0;
   }
 }

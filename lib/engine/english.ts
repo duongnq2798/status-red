@@ -32,6 +32,8 @@ const COMMON = list(`
   thing way part side place reason cause result status red green live online offline
   idea question word english language school home house room water coffee food
   dana
+  trust absolutely definitely certainly honestly patience patient merry christmas holiday worry breathe intern blame human assure apologize apology swear joke funny
+  affirmative negative restore patch hotfix
   gonna wanna gotta gimme dunno idk im ive id ill youre dont doesnt didnt isnt wasnt cant couldnt wont wouldnt thats whats lets
   u ur thx ty wat pardon oops wow damn shit hell lol
   invalid unauthorized unknown trouble mistake fault serious quick quickly slowly really actually finally again together alone around
@@ -75,6 +77,8 @@ export function asksToRepeat(text: string): boolean {
 }
 
 export function soundsEnglish(text: string): boolean {
+  // Not in the list: "y" is also a word of Spanish.
+  if (/^[^\p{L}\p{N}]*[yn][^\p{L}\p{N}]*$/iu.test(text)) return true;
   const words = text
     .toLowerCase()
     .replace(/[’‘]/g, "'")

@@ -112,7 +112,7 @@ it('a spoken call asks the model within the daily total of all players, and goes
   const asked = () => agora.filter((r) => r.url.startsWith('https://api.anthropic.com/')).length;
   const count = vi.spyOn(getStore(), 'countModelCall');
   at(5);
-  expect(await call.say('My cat is sleeping here.')).toMatch(/\w/);
+  expect(await call.say('It is raining here today.')).toMatch(/\w/);
   expect(asked()).toBeGreaterThan(0);
   expect(count).toHaveBeenCalledTimes(asked());
 
@@ -126,7 +126,7 @@ it('a spoken call asks the model within the daily total of all players, and goes
 
 describe('configuration and start', () => {
   it('says only whether voice is set up', async () => {
-    expect(await status().json()).toEqual({ configured: true });
+    expect(await status().json()).toEqual({ configured: true, open: false });
     vi.stubEnv('CALL_SIGNING_SECRET', '');
     expect(await status().json()).toEqual({ configured: false });
     expect((await startRequest()).status).toBe(503);
@@ -223,6 +223,76 @@ describe('configuration and start', () => {
     const said = vi.mocked(console.warn).mock.calls.join(' ');
     expect(said).toContain(name);
     expect(said).not.toContain(`=${value}`);
+  });
+
+  describe('open to everybody', () => {
+    const from = (ip: string, accessCode?: string) => start(post({ accessCode }, { 'x-real-ip': ip }));
+    let seconds = 0;
+    /** Joins, stays on the line that long, hangs up. */
+    const talk = async (response: Response, length: number) => {
+      expect(response.status).toBe(200);
+      const { playerToken } = (await response.json()) as StartedCall;
+      await getCall(new Request('https://x/api', { headers: { authorization: `Bearer ${playerToken}` } }));
+      at((seconds += length));
+      await end(post({ token: playerToken }));
+    };
+
+    beforeEach(() => {
+      vi.stubEnv('VOICE_OPEN', '1');
+      vi.stubEnv('VOICE_ACCESS_CODE', '');
+      seconds = 0;
+    });
+
+    it('needs no code, and says so', async () => {
+      expect(await status().json()).toEqual({ configured: true, open: true });
+      expect((await from('10.9.0.1', '')).status).toBe(200);
+      expect((await from('10.9.0.2')).status).toBe(200);
+    });
+
+    it('no other web site can start calls through its visitors', async () => {
+      const response = await start(post({}, { 'x-real-ip': '10.9.0.4', 'sec-fetch-site': 'cross-site' }));
+      expect(response.status).toBe(403);
+      expect(joins()).toHaveLength(0);
+    });
+
+    it('keeps the last line and the last minutes for somebody with the code', async () => {
+      vi.stubEnv('VOICE_ACCESS_CODE', 'harbor-candles');
+      vi.stubEnv('VOICE_DAILY_MINUTES', '40');
+      vi.stubEnv('VOICE_OPEN_MINUTES', '16');
+      expect((await from('10.9.4.1')).status).toBe(200);
+      expect((await from('10.9.4.2')).status).toBe(200);
+      expect(await (await from('10.9.4.3')).json()).toEqual({ error: 'busy' });
+      await talk(await from('10.9.4.4', 'harbor-candles'), 479);
+      at((seconds += 100));
+      expect(await (await from('10.9.4.3')).json()).toEqual({ error: 'daily_limit' });
+      expect((await from('10.9.4.4', 'harbor-candles')).status).toBe(200);
+    });
+
+    it('still refuses a wrong code, and an empty one is not the code', async () => {
+      expect((await from('10.9.0.3', 'harbor-candle')).status).toBe(401);
+      vi.stubEnv('VOICE_OPEN', '');
+      vi.stubEnv('VOICE_ACCESS_CODE', 'harbor-candles');
+      expect((await from('10.9.0.3', '')).status).toBe(401);
+      expect((await from('10.9.0.3')).status).toBe(401);
+    });
+
+    it('one address cannot use up the minutes of the day', async () => {
+      vi.stubEnv('VOICE_DAILY_MINUTES', '40');
+      for (let i = 0; i < 3; i++) await talk(await from('10.9.1.1'), 479);
+      const refused = await from('10.9.1.1');
+      expect([refused.status, await refused.json()]).toEqual([429, { error: 'caller_limit' }]);
+      expect((await from('10.9.1.2')).status).toBe(200);
+    });
+
+    it('short calls give their minutes back to the address', async () => {
+      for (let i = 0; i < 8; i++) await talk(await from('10.9.2.1'), 30);
+    });
+
+    it('somebody with the code is not held to the minutes of one address', async () => {
+      vi.stubEnv('VOICE_ACCESS_CODE', 'harbor-candles');
+      vi.stubEnv('VOICE_DAILY_MINUTES', '120');
+      for (let i = 0; i < 4; i++) await talk(await from('10.9.3.1', 'harbor-candles'), 479);
+    });
   });
 
   it('gives everything back when the agent cannot start', async () => {

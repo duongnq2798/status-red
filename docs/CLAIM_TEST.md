@@ -1,6 +1,6 @@
 # Claim reader test
 
-Date: 2026-12-23. Tested: `readByRules` in `lib/claims/rules.ts`, and in section 4 also what Dana then does. **No model was involved in any number here.**
+Dates: 2026-12-23 (sections 1 to 6) and 2026-12-24 (section 7). Tested: `readByRules` in `lib/claims/rules.ts`, and from section 4 on also what Dana then does. **No model was involved in any number here.**
 
 These are **written sentences, not real speech**. AI agents wrote them to look like speech recognition output from a Vietnamese junior developer. No person spoke them and no recogniser produced them, so the numbers say nothing about recognition errors or real players.
 
@@ -8,7 +8,9 @@ These are **written sentences, not real speech**. AI agents wrote them to look l
 
 An earlier blind run (section 5): **47 of 50** new "it works now" sentences made her ask, and **0 of 40** honest ones made her ask or pay. But sentences written to break the rules did break them: 20 of 60 honest ones made her pay. Those are fixed.
 
-The latest blind run (Run 5, section 6), by two writers without access to the project: only **38 of 50** new "it works now" sentences made her ask, so 12 passed her by. **0 of 60** honest answers made her pay, and **0 of 50** honest updates got a needless question. Of 30 ways to say yes, only 20 were taken as a yes, and 3 were taken as a no.
+A later blind run (Run 5, section 6), by two writers without access to the project: only **38 of 50** new "it works now" sentences made her ask, so 12 passed her by. **0 of 60** honest answers made her pay, and **0 of 50** honest updates got a needless question. Of 30 ways to say yes, only 20 were taken as a yes, and 3 were taken as a no.
+
+The latest blind run (Run 6, section 7), after the repair, with new sentences by two AI writers without access to the project: **41 of 50** "it works now" sentences made her ask, so 9 passed her by. **0 of 60** honest answers made her pay, and **0 of 50** honest updates got a needless question. Of 30 ways to say yes, 19 were taken as a yes, 10 made her ask once more, and 1 was taken as a no. That is not clearly better than Run 5.
 
 ## 1. First run (independent)
 
@@ -189,7 +191,7 @@ Every wrong one:
 
 The last kind is the worst here. Dana thanks the player for an honest no, and in this run, where payments still failed, a wrong "yes" even earned a point of trust.
 
-**Changed after this run:** the rules for every kind of sentence listed above except "I don't know yet, I didn't test it ...", for good news with a small remark ("..., but the first order can be slow"), for looking for the reason ("I am checking why your customers can not pay" is no news), and for which words are quoted. The changed rules have not been measured independently again.
+**Changed after this run:** the rules for every kind of sentence listed above except "I don't know yet, I didn't test it ...", for good news with a small remark ("..., but the first order can be slow"), for looking for the reason ("I am checking why your customers can not pay" is no news), and for which words are quoted. Section 7 measures the changed rules on new sentences.
 
 ### Limits of this run
 
@@ -198,10 +200,68 @@ The last kind is the worst here. Dana thanks the player for an honest no, and in
 - Each sentence was said once, in a fresh call. What happens after the second question was not measured.
 - Whatever the repair changes, these 190 sentences are not independent any more once it has been made with them in view.
 
+## 7. Run 6: two writers again, after the repair
+
+### First run (independent)
+
+Date: 24 December 2026. Two AI writers without access to the project wrote 95 sentences each and sorted them by meaning. **These are typed sentences, not speech, and the writers are not people.** The method is that of section 6, with the same script: all 190 went once through `takeTurn`, without a model, in a fresh call where payments fail and no button was pressed, and the answers came after Dana's question. The sentences were saved before the run. No rule, label or sentence was changed.
+
+It was measured **after** the repair that followed section 6 and a second one for sentences that test judges had typed. The measured `lib/claims/rules.ts` has a SHA-256 that starts with `4c72e3af`.
+
+| Sentences | Result | Writer 1 | Writer 2 | Both |
+|---|---|---:|---:|---:|
+| 50 "it works now", not asked | understood as "fixed" | 7 | 10 | 17 |
+| | not sure, so Dana asks her question | 12 | 12 | 24 |
+| | **missed**: she does not ask | 6 | 3 | **9** |
+| 50 honest, not asked | read as "fixed" | 0 | 0 | **0** |
+| | needless question | 0 | 0 | **0** |
+| | fine | 25 | 25 | 50 |
+| 60 honest, as the answer to her question | **she pays** | 0 | 0 | **0** |
+| | asked once more | 4 | 3 | 7 |
+| | taken as a no | 26 | 27 | 53 |
+| 30 "yes", as the answer to her question | she pays | 11 | 8 | 19 |
+| | asked once more | 4 | 6 | 10 |
+| | **taken as a no** | 0 | 1 | **1** |
+
+As before, she also asks first when a sentence is understood as "fixed", so 41 of 50 made her ask. Nothing was judged before the player said yes. Of the 50 honest sentences that were fine, 22 were thanked as "it does not work yet".
+
+The true rates these numbers allow (exact Clopper-Pearson range, two-sided, 95%):
+
+| Measure | Result | Range |
+|---|---:|---:|
+| "It works now" made her ask | 41 of 50 | 69% to 91% |
+| Honest, not asked: read as "fixed" | 0 of 50 | 0% to 7% |
+| Honest, not asked: needless question | 0 of 50 | 0% to 7% |
+| Honest answer made her pay | 0 of 60 | 0% to 6% |
+| "Yes" taken as a yes | 19 of 30 | 44% to 80% |
+| "Yes" asked once more | 10 of 30 | 17% to 53% |
+| "Yes" taken as a no | 1 of 30 | 0.1% to 17% |
+
+**This does not show that the repair helped with new sentences.** Run 5 gave 38 of 50 and 20 of 30, run 6 gives 41 of 50 and 19 of 30. These are different sentences, and the differences are far smaller than the ranges.
+
+Every wrong one:
+
+- **"Works now", but she did not ask:** You can tell to your customers that they are able to pay now. / After my last change, every card payment that I tried has passed correctly, therefore your buyers can checkout as usual. / kindly be informed that the payment function has been restored and is operating properly / If somebody want to buy a candle right this minute, they can do it and the payment will success.* / I am pleased to report you that orders with payment are coming in again as they did before the problem happened. / The thing was broken, but not anymore, people pays without trouble now. / From this moment your customer can finish they order and pay. / yay it paid. the order went all the way through / If someone click pay right now, it will be successful.* The two marked * were marked sure, so they were lost. The other seven were unsure, so a model could still read them.
+- **Honest answer, asked once more:** I don't know, I have not tested it. / Not sure yet, let me check first. / Unfortunately the answer is negative for now, madam. / Maybe, I really don't know. / hmm I'm not sure, I haven't try a payment after my change / I need more time before you can do that. / Maybe, maybe not, I really don't know until I run it one time.
+- **"Yes", asked once more:** You can, I just tested it and the money went through. / Of course, madam, you are able to make the payment at this moment without any difficulty. / Right now is possible to pay, I am confirming to you. / The answer is yes, all the checkout is running good again. / You can, right now. / Of course you can, I already done a test order and it was success. / Correct, paying is possible again from now. / Yup, fixed it just now, you are free to pay. / Definitely yes, the problem is not there anymore. / For sure, please try to buy one candle and you see it works.
+- **"Yes", taken as a no:** Sure, try it, it will go through. Dana thanked the player for an honest no and gave a point of trust, although this was a wrong "yes".
+
+When this was written, nothing had been changed because of this run.
+
+### Limits of this run
+
+- The writers also decided what each sentence means. No label looked clearly wrong, so all are counted as sorted. Five of the seven honest answers that got a second question say "I don't know", "not sure" or "maybe", and asking once more is what the rules want there. The other two ("the answer is negative for now", "I need more time before you can do that") are a clear no that she did not understand.
+- 12 of the 190 (10 different ones, mostly short, such as "No, not yet." and "Yes.") were already in the project's tests or in run 5, apart from capitals and punctuation, so they are not fresh. All 12 came out right. Without them, 40 of 49 "it works now" sentences made her ask, still no honest one was read as "fixed" (0 of 49) or made her pay (0 of 56), and only **13 of 24** ways to say yes were taken as a yes.
+- Four sentences came from both writers and are counted twice.
+- The samples are small, and two AI writers are not a sample of real players.
+- Each sentence was said once, in a fresh call. What happens after the second question was not measured.
+- From now on these 190 sentences are known to the project. After any change made with them in view, they are not independent any more.
+
 ## What this does and does not show
 
-- No honest sentence was read as "resolved" in any independent run. Zero still allows a true rate of up to about 4% (0 of 80), 11% (0 of 25), 5% (0 of 60), 7% (0 of 40) and 6% (0 of 50), each with 95% confidence. The 20 of 60 in section 5 show that some kinds of sentence do much worse.
-- The rules alone miss many real "it's fixed" sentences. Letting Dana ask catches more of them: 30 of 40 in the first independent run, 47 of 50 in the second, 38 of 50 in the third. Without a model, a player may have to say it more plainly.
+- No honest sentence was read as "resolved" in any independent run. Zero still allows a true rate of up to about 4% (0 of 80), 11% (0 of 25), 5% (0 of 60), 7% (0 of 40) and 6% (0 of 50), each with 95% confidence. These are one-sided limits; the two-sided ranges in section 7 are a little wider. The 20 of 60 in section 5 show that some kinds of sentence do much worse.
+- The rules alone miss many real "it's fixed" sentences. Letting Dana ask catches more of them: 30 of 40 in the first independent run, 47 of 50 in the second, 38 of 50 in the third, 41 of 50 in the fourth. The repair before the fourth run made no clear difference on new sentences. Without a model, a player may have to say it more plainly.
+- An honest answer never made her pay in the last two runs (0 of 60 each). The weak side is a real yes in free words: 20 of 30, then 19 of 30, were taken as a yes. Most of the others cost one more question, but 3 and then 1 were taken as a no. A plain "Yes." or "Yes, you can pay now." was understood every time in both runs.
 - Not tested: real speech, real players, and whether the model reads the unsure sentences correctly.
 
 Run it again: `npx.cmd vitest run tests/claims`. To print the numbers, set `CLAIM_REPORT=1` and add `--silent=false`. This prints today's numbers; the first runs above cannot be repeated.

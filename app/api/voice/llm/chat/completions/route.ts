@@ -40,7 +40,7 @@ export async function POST(request: Request): Promise<Response> {
   const bearer = request.headers.get('authorization')?.replace(/^Bearer\s+/i, '');
   const callId = readToken('llm', bearer, config.signingSecret);
   // Off by default. Never logs words, keys or the cause.
-  const log = (line: string) => process.env.VOICE_DEBUG && console.info(`voice llm: ${line}`);
+  const log = (line: string) => process.env.VOICE_DEBUG === '1' && console.info(`voice llm: ${line}`);
   if (!callId) {
     log(`refused, no valid key; headers=${[...request.headers.keys()]}`);
     return fail('unauthorized', 401);

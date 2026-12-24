@@ -12,14 +12,17 @@ import { useVoiceCall } from '@/lib/play/use-voice-call';
 import { CallScreen } from './call-screen';
 import s from './talk.module.css';
 
-type Voice = 'asking' | 'ready' | 'missing' | 'unknown';
+/** `open`: no code is needed. */
+type Voice = 'asking' | 'ready' | 'open' | 'missing' | 'unknown';
 
 function useVoiceStatus(): Voice {
   const [voice, setVoice] = useState<Voice>('asking');
   useEffect(() => {
     fetch('/api/voice/status')
       .then((response) => (response.ok ? response.json() : Promise.reject(new Error('no answer'))))
-      .then((body: { configured?: boolean }) => setVoice(body.configured ? 'ready' : 'missing'))
+      .then((body: { configured?: boolean; open?: boolean }) =>
+        setVoice(!body.configured ? 'missing' : body.open ? 'open' : 'ready'),
+      )
       .catch(() => setVoice('unknown'));
   }, []);
   return voice;
@@ -54,11 +57,15 @@ function TalkDoor({
   const voice = useVoiceStatus();
   const closed = voice === 'missing' || voice === 'unknown';
   const [code, setCode] = useState('');
+  /** Without need, but with a code: calls with one have their own line and minutes. */
+  const [hasCode, setHasCode] = useState(false);
+  const askCode = voice === 'ready' || hasCode;
+  const ready = voice === 'open' || (voice === 'ready' && code.trim() !== '');
   const shelf = useMemo(() => idleShelfView(0), []);
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    if (code.trim() && !connecting) void onStart(code.trim());
+    if (ready && !connecting) void onStart(code.trim());
   };
 
   return (
@@ -98,20 +105,26 @@ function TalkDoor({
             Type instead
           </Link>
         ) : (
-          <form className={s.form} onSubmit={submit}>
-            <label className={s.code}>
-              <b>Access code</b>
-              <input
-                value={code}
-                onChange={(event) => setCode(event.target.value)}
-                autoComplete="off"
-                autoCapitalize="none"
-                spellCheck={false}
-                maxLength={100}
-                disabled={connecting}
-              />
-              <span>Voice minutes cost money, so this mode needs a code.</span>
-            </label>
+          <form className={askCode ? s.form : `${s.form} ${s.open}`} onSubmit={submit}>
+            {askCode && (
+              <label className={s.code}>
+                <b>Access code</b>
+                <input
+                  value={code}
+                  onChange={(event) => setCode(event.target.value)}
+                  autoComplete="off"
+                  autoCapitalize="none"
+                  spellCheck={false}
+                  maxLength={100}
+                  disabled={connecting}
+                />
+                <span>
+                  {voice === 'open'
+                    ? 'A code has its own line and minutes. Without one, leave this empty.'
+                    : 'Voice minutes cost money, so this mode needs a code.'}
+                </span>
+              </label>
+            )}
             <p className={s.microphone}>
               <Microphone className={s.microphoneIcon} />
               <span>
@@ -125,13 +138,18 @@ function TalkDoor({
                   Cancel
                 </button>
               ) : (
-                <button type="submit" className={ui.primary} disabled={!code.trim() || voice === 'asking'}>
+                <button type="submit" className={ui.primary} disabled={!ready}>
                   Call Dana
                 </button>
               )}
               <Link className={ui.secondary} href={keep('/play?mode=type')}>
                 Type instead
               </Link>
+              {voice === 'open' && !hasCode && !connecting && (
+                <button type="button" className={s.hasCode} onClick={() => setHasCode(true)}>
+                  I have a code
+                </button>
+              )}
             </div>
             {error && (
               <p className={s.error} role="alert">

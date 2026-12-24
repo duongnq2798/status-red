@@ -1,11 +1,14 @@
 /**
  * What the debrief tells beyond the engine's own sentences: how the call went as
- * a whole, and the facts of the second when something was said. All templates.
+ * a whole, the facts of the second when something was said, and Dana's own short
+ * account of it. All templates.
  */
 import { derive } from '@/lib/engine';
 import { plainWords, quoteFrom } from '@/lib/engine/debrief';
 import { simulate } from '@/lib/engine/simulate';
-import type { ActionId, Call, CallState, Debrief, DebriefEntry, VerdictReason } from '@/lib/engine/types';
+import type { ActionId, Call, CallState, Debrief, DebriefEntry, OutcomeKind, VerdictReason } from '@/lib/engine/types';
+import { claimBehind, isTry, linesAt } from './moment';
+import { curly } from './quotes';
 import { clockText } from './tool-output';
 import { shelfView } from './shelf';
 
@@ -123,11 +126,12 @@ export function takenBack(call: Call, end: number): TakenBack | null {
 }
 
 /** The first time the player said, truly and without being asked, that payments do not work yet. */
-export function honestNo(call: Call, end: number): { quote: string; trustWentUp: boolean } | null {
+export function honestNo(call: Call, end: number): { quote: string; at: number; trustWentUp: boolean } | null {
   const { events, honestNews } = simulate(call, end);
   for (const e of events) {
     if (e.type !== 'player_said' || !honestNews.has(e.turnId)) continue;
-    return { quote: e.reading.notFixedQuote ?? e.text, trustWentUp: derive(call, e.t).trust > derive(call, e.t - 1).trust };
+    const trustWentUp = derive(call, e.t).trust > derive(call, e.t - 1).trust;
+    return { quote: e.reading.notFixedQuote ?? e.text, at: e.t, trustWentUp };
   }
   return null;
 }
@@ -142,3 +146,66 @@ export function leftOpen(call: Call, end: number): string | null {
   const { claims, maybeFixedQuote } = about.reading;
   return quoteFrom(about.text, claims.find((c) => c.kind === 'resolved')?.quote || maybeFixedQuote || about.text);
 }
+
+const FAILED = 'I paid. It failed.';
+const PAID = 'I paid. It went through.';
+
+export interface BossMessage {
+  /** At most four: the third failed try always ends the call. */
+  rows: { at: number; said: string; then: string }[];
+  last: string;
+}
+
+/** A quote as one sentence. */
+function asSentence(quote: string): string {
+  const words = quote.trim().replace(/^["“](.*)["”]$/s, '$1');
+  return /[.!?…]$/.test(words) ? words : `${words.replace(/[\s,;:]+$/, '')}.`;
+}
+
+function lastWords(outcome: OutcomeKind, trust: number, failedBefore: boolean): string {
+  if (outcome === 'lost_trust') return 'I hung up. Please find somebody who looks first.';
+  if (outcome === 'left') return 'They hung up on me.';
+  if (outcome === 'time_up') {
+    // After a "fixed" that failed, somebody did tell her.
+    return `Eight minutes on the phone, and ${failedBefore ? 'I still have not paid' : 'nobody told me I can pay'}.`;
+  }
+  if (failedBefore) return 'It works now. Next time I will ask twice.';
+  return trust >= 4 ? 'If it breaks again, give me the same person.' : 'It works. I still do not know what they did.';
+}
+
+/** The call as Dana tells it. She knows only what was said to her, and whether her own payments worked. */
+export function messageToBoss(call: Call, end: number): BossMessage {
+  const { state, events } = simulate(call, end);
+  const { outcome } = state;
+  const lines = linesAt(call, end);
+  const tries = events
+    .filter(isTry)
+    .filter((e) => e.t <= (outcome?.t ?? end))
+    .flatMap((e) => {
+      const behind = claimBehind(call, e, lines);
+      if (!behind) return [];
+      // The same words as in the table above it.
+      const text = lines.find((l) => l.who === 'you' && l.turnId === behind.turnId)?.text ?? behind.text;
+      const quote = state.claims.find((c) => c.turnId === behind.turnId && c.claim.kind === 'resolved')?.claim.quote;
+      const said = asSentence(quote ? quoteFrom(text, quote) : behind.text);
+      return [{ at: behind.t, said, then: outcome?.kind === 'won' && e.t === outcome.t ? PAID : FAILED }];
+    });
+  const honest = honestNo(call, end);
+  const news = honest ? [{ at: honest.at, said: asSentence(honest.quote), then: 'Bad news, but I believe it.' }] : [];
+  return {
+    rows: [...tries, ...news].sort((a, b) => a.at - b.at),
+    last: lastWords(outcome?.kind ?? 'left', state.trust, tries.some((row) => row.then === FAILED)),
+  };
+}
+
+export const theySaid = (quote: string): string => `They said “${curly(quote)}”`;
+
+/** The same message for a friend, with a way into the game. */
+export const messageForFriend = ({ rows, last }: BossMessage): string =>
+  [
+    'Dana to her boss, about me:',
+    ...rows.map(({ at, said, then }) => `${clockText(at)} ${theySaid(said)} ${then}`),
+    last,
+    '',
+    'Can you do better? https://status-red-one.vercel.app/play?mode=type',
+  ].join('\n');

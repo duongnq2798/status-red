@@ -7,7 +7,7 @@ The question: does Dana still understand when a Vietnamese speaker says the sent
 ## How it is done
 
 - Three people who speak English with a Vietnamese accent and have not seen the sentences before. They are called A, B and C here, never by name.
-- Each makes one voice call on [the public site](https://status-red-one.vercel.app/play?mode=talk) and reads their twenty sentences in this order. Nobody presses a repair button, so payments fail during the whole call.
+- Each makes one voice call on [the public site](https://status-red-one.vercel.app/play?mode=talk) and reads their twenty sentences in this order, from [the printed sheet](voice-test-sheet-vi.pdf) (instructions in Vietnamese). Nobody presses a repair button, so payments fail during the whole call.
 - They wait until Dana has finished before they read the next sentence. They do not press "That's not what I said".
 - A sentence is read again only if the reader said other words than the sheet, or if Dana did not answer. Both are noted.
 - Before the call ends, "Transcript" is opened and photographed. It holds what Dana heard and what she answered. The results are counted from it, not from memory.

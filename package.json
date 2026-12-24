@@ -2,6 +2,7 @@
   "name": "status-red",
   "version": "0.1.0",
   "private": true,
+  "license": "MIT",
   "description": "Fix a simulated outage while the client is on the phone. Every status claim is checked against the system.",
   "engines": {
     "node": ">=22"

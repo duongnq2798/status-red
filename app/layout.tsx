@@ -9,10 +9,16 @@ const tool = Encode_Sans({ subsets: ['latin', 'vietnamese'], display: 'swap', va
 export const metadata: Metadata = {
   title: "Status Red: don't say it's fixed until it is",
   description:
-    "A game for people who work in English. Repair a candle shop's checkout while the client is on the phone, and tell her the truth. When you say it works, she tries to pay.",
+    "English practice for IT students. Repair a candle shop's checkout while the client is on the phone, and tell her the truth. When you say it works, she tries to pay.",
 };
 
-export const viewport: Viewport = { width: 'device-width', initialScale: 1, themeColor: '#0C4046' };
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  themeColor: '#0C4046',
+  // The keyboard of an Android phone makes the page lower, and the layout for low windows starts.
+  interactiveWidget: 'resizes-content',
+};
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
