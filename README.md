@@ -6,7 +6,7 @@ An English practice game for Vietnamese IT students: you repair a candle shop's 
 
 **Play it now, no account, no microphone: [status-red-one.vercel.app](https://status-red-one.vercel.app)**
 
-[Pitch deck (PDF)](docs/pitch-deck.pdf)
+[Demo video (2:08)](https://youtu.be/ttrn2a1ttI4) and [pitch deck (PDF)](docs/pitch-deck.pdf)
 
 ![The start screen: the heading "Don't say it's fixed until it is" above a shelf of 24 candles, half lit for paid orders and half out for failed ones, with three buttons: Watch a call, Type and Talk](docs/images/landing.png)
 
