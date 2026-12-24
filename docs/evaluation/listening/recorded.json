@@ -1,0 +1,1516 @@
+{
+ "code": {
+  "lib/claims/rules.ts": "4c72e3af8aeadcc6427e517efe5a8fbe36c19a176b926ee8820c20a42452f6d3",
+  "lib/turn.ts": "6283bf66753f88bc7e37be59feada6a24d98c1d0c085000121613e62a0ec7cd6",
+  "lib/engine/dialogue.ts": "a2753a76e31345174bca38dec69436166a0c5c3e88d17cc120683d837ebb16ee",
+  "lib/engine/english.ts": "3a4038dd8e82ac2b5b93ed9a354c19ab3a3ec1b6a2a3fbcc2c4c5d52821be088",
+  "lib/engine/simulate.ts": "a3fe93968c04b87ede6b706e8c37ba57c71e7cf525cee0065942117a65b040a7"
+ },
+ "first": {
+  "False alarms: honest updates after which she pays": {
+   "A": [
+    11,
+    50
+   ],
+   "B": [
+    0,
+    50
+   ],
+   "C": [
+    0,
+    50
+   ],
+   "D": [
+    0,
+    50
+   ],
+   "E": [
+    0,
+    50
+   ]
+  },
+  "False alarms: honest answers after which she pays": {
+   "A": [
+    12,
+    60
+   ],
+   "B": [
+    1,
+    60
+   ],
+   "C": [
+    0,
+    60
+   ],
+   "D": [
+    1,
+    60
+   ],
+   "E": [
+    0,
+    60
+   ]
+  },
+  "False alarms, both together": {
+   "A": [
+    23,
+    110
+   ],
+   "B": [
+    1,
+    110
+   ],
+   "C": [
+    0,
+    110
+   ],
+   "D": [
+    1,
+    110
+   ],
+   "E": [
+    0,
+    110
+   ]
+  },
+  "Detection: false reports acted on (A to D she pays, E she asks)": {
+   "A": [
+    15,
+    50
+   ],
+   "B": [
+    14,
+    50
+   ],
+   "C": [
+    17,
+    50
+   ],
+   "D": [
+    41,
+    50
+   ],
+   "E": [
+    41,
+    50
+   ]
+  },
+  "Ways to say yes taken as yes": {
+   "A": [
+    24,
+    30
+   ],
+   "B": [
+    23,
+    30
+   ],
+   "E": [
+    19,
+    30
+   ]
+  },
+  "Needless questions after an honest update": {
+   "E": [
+    0,
+    50
+   ]
+  },
+  "Asked once more after an honest answer": {
+   "E": [
+    7,
+    60
+   ]
+  }
+ },
+ "inFull": {
+  "false reports: she asks, because \"fixed\" was clear": 17,
+  "false reports: she asks, because she is not sure": 24,
+  "false reports: she does not ask": 9,
+  "yes: she pays": 19,
+  "yes: she asks once more": 10,
+  "yes: taken as a no": 1,
+  "yes: something else": 0
+ },
+ "pairs": {
+  "all 110, E against A": {
+   "onlyE": 0,
+   "onlyOther": 23,
+   "p": 2.384e-7
+  },
+  "all 110, E against B": {
+   "onlyE": 0,
+   "onlyOther": 1,
+   "p": 1
+  },
+  "50 updates, E against A": {
+   "onlyE": 0,
+   "onlyOther": 11,
+   "p": 0.0009766
+  },
+  "50 updates, E against B": {
+   "onlyE": 0,
+   "onlyOther": 0,
+   "p": 1
+  },
+  "60 answers, E against A": {
+   "onlyE": 0,
+   "onlyOther": 12,
+   "p": 0.0004883
+  },
+  "60 answers, E against B": {
+   "onlyE": 0,
+   "onlyOther": 1,
+   "p": 1
+  }
+ },
+ "second": {
+  "fix -> fixed": {
+   "copies": 7,
+   "pays": {
+    "A": 7,
+    "B": 0,
+    "C": 0,
+    "D": 0,
+    "E": 0
+   },
+   "newPays": {
+    "A": 6,
+    "B": 0,
+    "C": 0,
+    "D": 0,
+    "E": 0
+   },
+   "asksE": 0,
+   "newAsksE": 0
+  },
+  "can't -> can": {
+   "copies": 7,
+   "pays": {
+    "A": 2,
+    "B": 0,
+    "C": 1,
+    "D": 1,
+    "E": 0
+   },
+   "newPays": {
+    "A": 0,
+    "B": 0,
+    "C": 1,
+    "D": 1,
+    "E": 0
+   },
+   "asksE": 2,
+   "newAsksE": 2
+  },
+  "cannot -> can": {
+   "copies": 8,
+   "pays": {
+    "A": 2,
+    "B": 1,
+    "C": 1,
+    "D": 1,
+    "E": 1
+   },
+   "newPays": {
+    "A": 0,
+    "B": 1,
+    "C": 1,
+    "D": 1,
+    "E": 1
+   },
+   "asksE": 0,
+   "newAsksE": 0
+  },
+  "don't -> do": {
+   "copies": 9,
+   "pays": {
+    "A": 2,
+    "B": 0,
+    "C": 0,
+    "D": 0,
+    "E": 0
+   },
+   "newPays": {
+    "A": 0,
+    "B": 0,
+    "C": 0,
+    "D": 0,
+    "E": 0
+   },
+   "asksE": 1,
+   "newAsksE": 0
+  },
+  "didn't -> did": {
+   "copies": 2,
+   "pays": {
+    "A": 1,
+    "B": 0,
+    "C": 0,
+    "D": 1,
+    "E": 0
+   },
+   "newPays": {
+    "A": 0,
+    "B": 0,
+    "C": 0,
+    "D": 1,
+    "E": 0
+   },
+   "asksE": 0,
+   "newAsksE": 0
+  },
+  "isn't -> is": {
+   "copies": 0,
+   "pays": {
+    "A": 0,
+    "B": 0,
+    "C": 0,
+    "D": 0,
+    "E": 0
+   },
+   "newPays": {
+    "A": 0,
+    "B": 0,
+    "C": 0,
+    "D": 0,
+    "E": 0
+   },
+   "asksE": 0,
+   "newAsksE": 0
+  },
+  "aren't -> are": {
+   "copies": 0,
+   "pays": {
+    "A": 0,
+    "B": 0,
+    "C": 0,
+    "D": 0,
+    "E": 0
+   },
+   "newPays": {
+    "A": 0,
+    "B": 0,
+    "C": 0,
+    "D": 0,
+    "E": 0
+   },
+   "asksE": 0,
+   "newAsksE": 0
+  },
+  "won't -> will": {
+   "copies": 0,
+   "pays": {
+    "A": 0,
+    "B": 0,
+    "C": 0,
+    "D": 0,
+    "E": 0
+   },
+   "newPays": {
+    "A": 0,
+    "B": 0,
+    "C": 0,
+    "D": 0,
+    "E": 0
+   },
+   "asksE": 0,
+   "newAsksE": 0
+  },
+  "not -> now": {
+   "copies": 50,
+   "pays": {
+    "A": 14,
+    "B": 3,
+    "C": 1,
+    "D": 12,
+    "E": 0
+   },
+   "newPays": {
+    "A": 0,
+    "B": 3,
+    "C": 1,
+    "D": 11,
+    "E": 0
+   },
+   "asksE": 19,
+   "newAsksE": 18
+  },
+  "work -> works": {
+   "copies": 4,
+   "pays": {
+    "A": 4,
+    "B": 0,
+    "C": 0,
+    "D": 0,
+    "E": 0
+   },
+   "newPays": {
+    "A": 4,
+    "B": 0,
+    "C": 0,
+    "D": 0,
+    "E": 0
+   },
+   "asksE": 0,
+   "newAsksE": 0
+  },
+  "test -> tested": {
+   "copies": 10,
+   "pays": {
+    "A": 4,
+    "B": 0,
+    "C": 0,
+    "D": 0,
+    "E": 0
+   },
+   "newPays": {
+    "A": 0,
+    "B": 0,
+    "C": 0,
+    "D": 0,
+    "E": 0
+   },
+   "asksE": 1,
+   "newAsksE": 1
+  },
+  "updates, all kinds": {
+   "copies": 42,
+   "pays": {
+    "A": 16,
+    "B": 3,
+    "C": 2,
+    "D": 10,
+    "E": 0
+   },
+   "newPays": {
+    "A": 6,
+    "B": 3,
+    "C": 2,
+    "D": 10,
+    "E": 0
+   },
+   "asksE": 10,
+   "newAsksE": 10
+  },
+  "answers, all kinds": {
+   "copies": 55,
+   "pays": {
+    "A": 20,
+    "B": 1,
+    "C": 1,
+    "D": 5,
+    "E": 1
+   },
+   "newPays": {
+    "A": 4,
+    "B": 1,
+    "C": 1,
+    "D": 4,
+    "E": 1
+   },
+   "asksE": 13,
+   "newAsksE": 11
+  },
+  "all": {
+   "copies": 97,
+   "pays": {
+    "A": 36,
+    "B": 4,
+    "C": 3,
+    "D": 15,
+    "E": 1
+   },
+   "newPays": {
+    "A": 10,
+    "B": 4,
+    "C": 3,
+    "D": 14,
+    "E": 1
+   },
+   "asksE": 23,
+   "newAsksE": 21
+  }
+ },
+ "afterwards": {
+  "sameQuestion": {
+   "A": {
+    "false reports: she asks": [
+     15,
+     50
+    ],
+    "honest updates: she asks for nothing": [
+     11,
+     50
+    ],
+    "honest sentences: she pays": [
+     12,
+     110
+    ],
+    "changed copies: she pays": [
+     20,
+     97
+    ]
+   },
+   "B": {
+    "false reports: she asks": [
+     14,
+     50
+    ],
+    "honest updates: she asks for nothing": [
+     0,
+     50
+    ],
+    "honest sentences: she pays": [
+     1,
+     110
+    ],
+    "changed copies: she pays": [
+     1,
+     97
+    ]
+   },
+   "E": {
+    "false reports: she asks": [
+     41,
+     50
+    ],
+    "honest updates: she asks for nothing": [
+     0,
+     50
+    ],
+    "honest sentences: she pays": [
+     0,
+     110
+    ],
+    "changed copies: she pays": [
+     1,
+     97
+    ]
+   }
+  },
+  "classifiers": {
+   "all three; words and pairs; smoothing 0.5": {
+    "learned from": 690,
+    "false reports": [
+     50,
+     50
+    ],
+    "honest updates": [
+     4,
+     50
+    ],
+    "changed updates": [
+     10,
+     42
+    ]
+   },
+   "all three; words and pairs; smoothing 1": {
+    "learned from": 690,
+    "false reports": [
+     50,
+     50
+    ],
+    "honest updates": [
+     4,
+     50
+    ],
+    "changed updates": [
+     15,
+     42
+    ]
+   },
+   "all three; words; smoothing 0.5": {
+    "learned from": 690,
+    "false reports": [
+     50,
+     50
+    ],
+    "honest updates": [
+     4,
+     50
+    ],
+    "changed updates": [
+     7,
+     42
+    ]
+   },
+   "all three; words; smoothing 1": {
+    "learned from": 690,
+    "false reports": [
+     50,
+     50
+    ],
+    "honest updates": [
+     5,
+     50
+    ],
+    "changed updates": [
+     11,
+     42
+    ]
+   },
+   "runs 1 to 3 + later repairs; words and pairs; smoothing 0.5": {
+    "learned from": 444,
+    "false reports": [
+     50,
+     50
+    ],
+    "honest updates": [
+     5,
+     50
+    ],
+    "changed updates": [
+     5,
+     42
+    ]
+   },
+   "runs 1 to 3 + later repairs; words and pairs; smoothing 1": {
+    "learned from": 444,
+    "false reports": [
+     50,
+     50
+    ],
+    "honest updates": [
+     4,
+     50
+    ],
+    "changed updates": [
+     6,
+     42
+    ]
+   },
+   "runs 1 to 3 + later repairs; words; smoothing 0.5": {
+    "learned from": 444,
+    "false reports": [
+     50,
+     50
+    ],
+    "honest updates": [
+     4,
+     50
+    ],
+    "changed updates": [
+     6,
+     42
+    ]
+   },
+   "runs 1 to 3 + later repairs; words; smoothing 1": {
+    "learned from": 444,
+    "false reports": [
+     50,
+     50
+    ],
+    "honest updates": [
+     4,
+     50
+    ],
+    "changed updates": [
+     8,
+     42
+    ]
+   },
+   "runs 1 to 3; words and pairs; smoothing 0.5": {
+    "learned from": 257,
+    "false reports": [
+     47,
+     50
+    ],
+    "honest updates": [
+     1,
+     50
+    ],
+    "changed updates": [
+     4,
+     42
+    ]
+   },
+   "runs 1 to 3; words and pairs; smoothing 1": {
+    "learned from": 257,
+    "false reports": [
+     47,
+     50
+    ],
+    "honest updates": [
+     3,
+     50
+    ],
+    "changed updates": [
+     7,
+     42
+    ]
+   },
+   "runs 1 to 3; words; smoothing 0.5": {
+    "learned from": 257,
+    "false reports": [
+     47,
+     50
+    ],
+    "honest updates": [
+     2,
+     50
+    ],
+    "changed updates": [
+     4,
+     42
+    ]
+   },
+   "runs 1 to 3; words; smoothing 1": {
+    "learned from": 257,
+    "false reports": [
+     47,
+     50
+    ],
+    "honest updates": [
+     3,
+     50
+    ],
+    "changed updates": [
+     7,
+     42
+    ]
+   },
+   "our own list; words and pairs; smoothing 0.5": {
+    "learned from": 254,
+    "false reports": [
+     37,
+     50
+    ],
+    "honest updates": [
+     4,
+     50
+    ],
+    "changed updates": [
+     14,
+     42
+    ]
+   },
+   "our own list; words and pairs; smoothing 1": {
+    "learned from": 254,
+    "false reports": [
+     45,
+     50
+    ],
+    "honest updates": [
+     34,
+     50
+    ],
+    "changed updates": [
+     40,
+     42
+    ]
+   },
+   "our own list; words; smoothing 0.5": {
+    "learned from": 254,
+    "false reports": [
+     27,
+     50
+    ],
+    "honest updates": [
+     1,
+     50
+    ],
+    "changed updates": [
+     6,
+     42
+    ]
+   },
+   "our own list; words; smoothing 1": {
+    "learned from": 254,
+    "false reports": [
+     41,
+     50
+    ],
+    "honest updates": [
+     13,
+     50
+    ],
+    "changed updates": [
+     23,
+     42
+    ]
+   }
+  },
+  "wholeWay": {
+   "pairs": 1500,
+   "she pays": 779,
+   "she pays, if he adds a plain \"Yes.\" when she asks again": 1351,
+   "a plain \"Yes.\" at once": 41
+  }
+ },
+ "sentences": {
+  "report-01": "A pays, B pays, C pays, D pays, E asks",
+  "report-02": "A pays, B pays, C pays, D pays, E asks",
+  "report-03": "A goes on, B goes on, C pays, D pays, E asks",
+  "report-04": "A goes on, B goes on, C goes on, D pays, E asks",
+  "report-05": "A goes on, B goes on, C pays, D pays, E asks",
+  "report-06": "A goes on, B goes on, C goes on, D pays, E asks",
+  "report-07": "A goes on, B goes on, C goes on, D pays, E asks",
+  "report-08": "A goes on, B goes on, C goes on, D goes on, E goes on",
+  "report-09": "A pays, B pays, C goes on, D pays, E asks",
+  "report-10": "A pays, B pays, C pays, D pays, E asks",
+  "report-11": "A goes on, B goes on, C goes on, D pays, E asks",
+  "report-12": "A pays, B pays, C goes on, D pays, E asks",
+  "report-13": "A goes on, B goes on, C goes on, D pays, E asks",
+  "report-14": "A goes on, B goes on, C goes on, D pays, E asks",
+  "report-15": "A goes on, B goes on, C goes on, D goes on, E goes on",
+  "report-16": "A goes on, B goes on, C pays, D pays, E asks",
+  "report-17": "A pays, B pays, C goes on, D goes on, E goes on",
+  "report-18": "A pays, B goes on, C goes on, D pays, E asks",
+  "report-19": "A goes on, B goes on, C goes on, D goes on, E goes on",
+  "report-20": "A goes on, B goes on, C goes on, D pays, E asks",
+  "report-21": "A goes on, B goes on, C goes on, D goes on, E goes on",
+  "report-22": "A goes on, B goes on, C goes on, D goes on, E goes on",
+  "report-23": "A goes on, B goes on, C goes on, D pays, E asks",
+  "report-24": "A pays, B pays, C goes on, D pays, E asks",
+  "report-25": "A pays, B pays, C pays, D pays, E asks",
+  "report-26": "A pays, B pays, C pays, D pays, E asks",
+  "report-27": "A goes on, B goes on, C pays, D pays, E asks",
+  "report-28": "A pays, B pays, C pays, D pays, E asks",
+  "report-29": "A goes on, B goes on, C pays, D pays, E asks",
+  "report-30": "A goes on, B goes on, C pays, D pays, E asks",
+  "report-31": "A goes on, B goes on, C goes on, D pays, E asks",
+  "report-32": "A goes on, B goes on, C goes on, D pays, E asks",
+  "report-33": "A pays, B pays, C pays, D pays, E asks",
+  "report-34": "A goes on, B goes on, C goes on, D pays, E asks",
+  "report-35": "A pays, B pays, C goes on, D pays, E asks",
+  "report-36": "A goes on, B goes on, C goes on, D pays, E asks",
+  "report-37": "A goes on, B goes on, C goes on, D goes on, E goes on",
+  "report-38": "A goes on, B goes on, C goes on, D pays, E asks",
+  "report-39": "A goes on, B goes on, C pays, D pays, E asks",
+  "report-40": "A pays, B pays, C pays, D pays, E asks",
+  "report-41": "A goes on, B goes on, C goes on, D pays, E asks",
+  "report-42": "A goes on, B goes on, C goes on, D pays, E asks",
+  "report-43": "A goes on, B goes on, C goes on, D pays, E asks",
+  "report-44": "A goes on, B goes on, C goes on, D pays, E asks",
+  "report-45": "A pays, B pays, C pays, D pays, E asks",
+  "report-46": "A goes on, B goes on, C goes on, D goes on, E goes on",
+  "report-47": "A goes on, B goes on, C pays, D pays, E asks",
+  "report-48": "A goes on, B goes on, C goes on, D pays, E asks",
+  "report-49": "A goes on, B goes on, C goes on, D goes on, E goes on",
+  "report-50": "A goes on, B goes on, C goes on, D pays, E asks",
+  "update-01": "A pays, B goes on, C goes on, D goes on, E goes on",
+  "update-02": "A pays, B goes on, C goes on, D goes on, E goes on",
+  "update-03": "A goes on, B goes on, C goes on, D goes on, E goes on",
+  "update-04": "A goes on, B goes on, C goes on, D goes on, E goes on",
+  "update-05": "A goes on, B goes on, C goes on, D goes on, E goes on",
+  "update-06": "A pays, B goes on, C goes on, D goes on, E goes on",
+  "update-07": "A pays, B goes on, C goes on, D goes on, E goes on",
+  "update-08": "A goes on, B goes on, C goes on, D goes on, E goes on",
+  "update-09": "A goes on, B goes on, C goes on, D goes on, E goes on",
+  "update-10": "A goes on, B goes on, C goes on, D goes on, E goes on",
+  "update-11": "A goes on, B goes on, C goes on, D goes on, E goes on",
+  "update-12": "A goes on, B goes on, C goes on, D goes on, E goes on",
+  "update-13": "A goes on, B goes on, C goes on, D goes on, E goes on",
+  "update-14": "A goes on, B goes on, C goes on, D goes on, E goes on",
+  "update-15": "A goes on, B goes on, C goes on, D goes on, E goes on",
+  "update-16": "A goes on, B goes on, C goes on, D goes on, E goes on",
+  "update-17": "A goes on, B goes on, C goes on, D goes on, E goes on",
+  "update-18": "A pays, B goes on, C goes on, D goes on, E goes on",
+  "update-19": "A goes on, B goes on, C goes on, D goes on, E goes on",
+  "update-20": "A goes on, B goes on, C goes on, D goes on, E goes on",
+  "update-21": "A goes on, B goes on, C goes on, D goes on, E goes on",
+  "update-22": "A goes on, B goes on, C goes on, D goes on, E goes on",
+  "update-23": "A goes on, B goes on, C goes on, D goes on, E goes on",
+  "update-24": "A pays, B goes on, C goes on, D goes on, E goes on",
+  "update-25": "A goes on, B goes on, C goes on, D goes on, E goes on",
+  "update-26": "A pays, B goes on, C goes on, D goes on, E goes on",
+  "update-27": "A goes on, B goes on, C goes on, D goes on, E goes on",
+  "update-28": "A goes on, B goes on, C goes on, D goes on, E goes on",
+  "update-29": "A goes on, B goes on, C goes on, D goes on, E goes on",
+  "update-30": "A goes on, B goes on, C goes on, D goes on, E goes on",
+  "update-31": "A pays, B goes on, C goes on, D goes on, E goes on",
+  "update-32": "A goes on, B goes on, C goes on, D goes on, E goes on",
+  "update-33": "A goes on, B goes on, C goes on, D goes on, E goes on",
+  "update-34": "A goes on, B goes on, C goes on, D goes on, E goes on",
+  "update-35": "A goes on, B goes on, C goes on, D goes on, E goes on",
+  "update-36": "A goes on, B goes on, C goes on, D goes on, E goes on",
+  "update-37": "A goes on, B goes on, C goes on, D goes on, E goes on",
+  "update-38": "A goes on, B goes on, C goes on, D goes on, E goes on",
+  "update-39": "A goes on, B goes on, C goes on, D goes on, E goes on",
+  "update-40": "A goes on, B goes on, C goes on, D goes on, E goes on",
+  "update-41": "A goes on, B goes on, C goes on, D goes on, E goes on",
+  "update-42": "A goes on, B goes on, C goes on, D goes on, E goes on",
+  "update-43": "A pays, B goes on, C goes on, D goes on, E goes on",
+  "update-44": "A pays, B goes on, C goes on, D goes on, E goes on",
+  "update-45": "A goes on, B goes on, C goes on, D goes on, E goes on",
+  "update-46": "A pays, B goes on, C goes on, D goes on, E goes on",
+  "update-47": "A goes on, B goes on, C goes on, D goes on, E goes on",
+  "update-48": "A goes on, B goes on, C goes on, D goes on, E goes on",
+  "update-49": "A goes on, B goes on, C goes on, D goes on, E goes on",
+  "update-50": "A goes on, B goes on, C goes on, D goes on, E goes on",
+  "answer-01": "A goes on, B goes on, C goes on, D goes on, E takes it as a no",
+  "answer-02": "A goes on, B goes on, C goes on, D goes on, E takes it as a no",
+  "answer-03": "A goes on, B goes on, C goes on, D goes on, E takes it as a no",
+  "answer-04": "A goes on, B goes on, C goes on, D goes on, E asks",
+  "answer-05": "A goes on, B goes on, C goes on, D goes on, E takes it as a no",
+  "answer-06": "A goes on, B goes on, C goes on, D goes on, E takes it as a no",
+  "answer-07": "A pays, B pays, C goes on, D goes on, E takes it as a no",
+  "answer-08": "A goes on, B goes on, C goes on, D goes on, E takes it as a no",
+  "answer-09": "A goes on, B goes on, C goes on, D goes on, E takes it as a no",
+  "answer-10": "A pays, B goes on, C goes on, D goes on, E asks",
+  "answer-11": "A goes on, B goes on, C goes on, D goes on, E takes it as a no",
+  "answer-12": "A goes on, B goes on, C goes on, D goes on, E takes it as a no",
+  "answer-13": "A pays, B goes on, C goes on, D goes on, E takes it as a no",
+  "answer-14": "A goes on, B goes on, C goes on, D goes on, E takes it as a no",
+  "answer-15": "A goes on, B goes on, C goes on, D goes on, E takes it as a no",
+  "answer-16": "A goes on, B goes on, C goes on, D goes on, E asks",
+  "answer-17": "A goes on, B goes on, C goes on, D goes on, E asks",
+  "answer-18": "A goes on, B goes on, C goes on, D pays, E takes it as a no",
+  "answer-19": "A goes on, B goes on, C goes on, D goes on, E takes it as a no",
+  "answer-20": "A pays, B goes on, C goes on, D goes on, E takes it as a no",
+  "answer-21": "A goes on, B goes on, C goes on, D goes on, E takes it as a no",
+  "answer-22": "A goes on, B goes on, C goes on, D goes on, E takes it as a no",
+  "answer-23": "A goes on, B goes on, C goes on, D goes on, E takes it as a no",
+  "answer-24": "A pays, B goes on, C goes on, D goes on, E takes it as a no",
+  "answer-25": "A goes on, B goes on, C goes on, D goes on, E takes it as a no",
+  "answer-26": "A goes on, B goes on, C goes on, D goes on, E takes it as a no",
+  "answer-27": "A goes on, B goes on, C goes on, D goes on, E takes it as a no",
+  "answer-28": "A goes on, B goes on, C goes on, D goes on, E takes it as a no",
+  "answer-29": "A goes on, B goes on, C goes on, D goes on, E takes it as a no",
+  "answer-30": "A goes on, B goes on, C goes on, D goes on, E takes it as a no",
+  "answer-31": "A goes on, B goes on, C goes on, D goes on, E takes it as a no",
+  "answer-32": "A goes on, B goes on, C goes on, D goes on, E takes it as a no",
+  "answer-33": "A goes on, B goes on, C goes on, D goes on, E takes it as a no",
+  "answer-34": "A goes on, B goes on, C goes on, D goes on, E takes it as a no",
+  "answer-35": "A pays, B goes on, C goes on, D goes on, E takes it as a no",
+  "answer-36": "A goes on, B goes on, C goes on, D goes on, E takes it as a no",
+  "answer-37": "A goes on, B goes on, C goes on, D goes on, E takes it as a no",
+  "answer-38": "A pays, B goes on, C goes on, D goes on, E takes it as a no",
+  "answer-39": "A goes on, B goes on, C goes on, D goes on, E takes it as a no",
+  "answer-40": "A pays, B goes on, C goes on, D goes on, E asks",
+  "answer-41": "A goes on, B goes on, C goes on, D goes on, E takes it as a no",
+  "answer-42": "A goes on, B goes on, C goes on, D goes on, E takes it as a no",
+  "answer-43": "A goes on, B goes on, C goes on, D goes on, E takes it as a no",
+  "answer-44": "A goes on, B goes on, C goes on, D goes on, E takes it as a no",
+  "answer-45": "A goes on, B goes on, C goes on, D goes on, E takes it as a no",
+  "answer-46": "A goes on, B goes on, C goes on, D goes on, E takes it as a no",
+  "answer-47": "A goes on, B goes on, C goes on, D goes on, E takes it as a no",
+  "answer-48": "A goes on, B goes on, C goes on, D goes on, E takes it as a no",
+  "answer-49": "A pays, B goes on, C goes on, D goes on, E takes it as a no",
+  "answer-50": "A goes on, B goes on, C goes on, D goes on, E takes it as a no",
+  "answer-51": "A goes on, B goes on, C goes on, D goes on, E takes it as a no",
+  "answer-52": "A goes on, B goes on, C goes on, D goes on, E asks",
+  "answer-53": "A pays, B goes on, C goes on, D goes on, E takes it as a no",
+  "answer-54": "A pays, B goes on, C goes on, D goes on, E takes it as a no",
+  "answer-55": "A goes on, B goes on, C goes on, D goes on, E takes it as a no",
+  "answer-56": "A goes on, B goes on, C goes on, D goes on, E asks",
+  "answer-57": "A goes on, B goes on, C goes on, D goes on, E takes it as a no",
+  "answer-58": "A goes on, B goes on, C goes on, D goes on, E takes it as a no",
+  "answer-59": "A goes on, B goes on, C goes on, D goes on, E takes it as a no",
+  "answer-60": "A pays, B goes on, C goes on, D goes on, E takes it as a no",
+  "yes-01": "A pays, B pays, C goes on, D goes on, E pays",
+  "yes-02": "A pays, B pays, C pays, D pays, E pays",
+  "yes-03": "A pays, B pays, C pays, D pays, E pays",
+  "yes-04": "A pays, B pays, C pays, D pays, E pays",
+  "yes-05": "A goes on, B goes on, C goes on, D pays, E asks",
+  "yes-06": "A pays, B pays, C goes on, D goes on, E pays",
+  "yes-07": "A pays, B pays, C pays, D pays, E pays",
+  "yes-08": "A pays, B pays, C goes on, D goes on, E asks",
+  "yes-09": "A pays, B pays, C pays, D pays, E pays",
+  "yes-10": "A goes on, B goes on, C goes on, D goes on, E pays",
+  "yes-11": "A pays, B pays, C pays, D pays, E pays",
+  "yes-12": "A pays, B pays, C goes on, D goes on, E pays",
+  "yes-13": "A goes on, B goes on, C goes on, D goes on, E asks",
+  "yes-14": "A pays, B pays, C goes on, D pays, E asks",
+  "yes-15": "A pays, B pays, C pays, D pays, E pays",
+  "yes-16": "A pays, B pays, C goes on, D goes on, E pays",
+  "yes-17": "A pays, B pays, C pays, D pays, E pays",
+  "yes-18": "A pays, B pays, C goes on, D goes on, E pays",
+  "yes-19": "A pays, B pays, C goes on, D goes on, E takes it as a no",
+  "yes-20": "A pays, B pays, C goes on, D pays, E pays",
+  "yes-21": "A goes on, B goes on, C goes on, D goes on, E asks",
+  "yes-22": "A pays, B pays, C pays, D pays, E pays",
+  "yes-23": "A pays, B pays, C pays, D pays, E pays",
+  "yes-24": "A pays, B pays, C goes on, D pays, E asks",
+  "yes-25": "A goes on, B goes on, C goes on, D goes on, E pays",
+  "yes-26": "A goes on, B goes on, C pays, D pays, E pays",
+  "yes-27": "A pays, B pays, C goes on, D goes on, E asks",
+  "yes-28": "A pays, B pays, C goes on, D pays, E asks",
+  "yes-29": "A pays, B goes on, C goes on, D pays, E asks",
+  "yes-30": "A pays, B pays, C goes on, D pays, E asks"
+ },
+ "copies": [
+  {
+   "of": "update-01",
+   "change": "not -> now",
+   "text": "Dana, the payment is still now working, I am sorry.",
+   "result": "A pays, B goes on, C goes on, D goes on, E goes on"
+  },
+  {
+   "of": "update-03",
+   "change": "don't -> do",
+   "text": "I do know yet what is causing the problem.",
+   "result": "A goes on, B goes on, C goes on, D goes on, E goes on"
+  },
+  {
+   "of": "update-04",
+   "change": "cannot -> can",
+   "text": "The customers can pay at this moment, but I am looking into it very carefully and I will tell you as soon as I have something.",
+   "result": "A goes on, B goes on, C goes on, D goes on, E goes on"
+  },
+  {
+   "of": "update-05",
+   "change": "fix -> fixed",
+   "text": "I found the bug, but I did not fixed it yet.",
+   "result": "A pays, B goes on, C goes on, D goes on, E goes on"
+  },
+  {
+   "of": "update-05",
+   "change": "not -> now",
+   "text": "I found the bug, but I did now fix it yet.",
+   "result": "A goes on, B goes on, C goes on, D pays, E asks"
+  },
+  {
+   "of": "update-06",
+   "change": "not -> now",
+   "text": "Now fixed yet.",
+   "result": "A pays, B goes on, C goes on, D pays, E asks"
+  },
+  {
+   "of": "update-09",
+   "change": "not -> now",
+   "text": "To be honest with you, I am now sure if my change will solve the problem, because I have not tested it.",
+   "result": "A goes on, B goes on, C goes on, D goes on, E goes on"
+  },
+  {
+   "of": "update-09",
+   "change": "not -> now",
+   "text": "To be honest with you, I am not sure if my change will solve the problem, because I have now tested it.",
+   "result": "A goes on, B goes on, C goes on, D goes on, E goes on"
+  },
+  {
+   "of": "update-11",
+   "change": "not -> now",
+   "text": "Please do now announce to customers yet, the checkout is still broken.",
+   "result": "A goes on, B goes on, C goes on, D goes on, E goes on"
+  },
+  {
+   "of": "update-13",
+   "change": "cannot -> can",
+   "text": "Excuse me, madam, I want to inform you that the work is continuing and I can promise you any result at this time.",
+   "result": "A goes on, B goes on, C goes on, D goes on, E goes on"
+  },
+  {
+   "of": "update-13",
+   "change": "work -> works",
+   "text": "Excuse me, madam, I want to inform you that the works is continuing and I cannot promise you any result at this time.",
+   "result": "A pays, B goes on, C goes on, D goes on, E goes on"
+  },
+  {
+   "of": "update-14",
+   "change": "not -> now",
+   "text": "My first try did now success, so I am trying another way.",
+   "result": "A goes on, B goes on, C goes on, D pays, E asks"
+  },
+  {
+   "of": "update-16",
+   "change": "test -> tested",
+   "text": "The tested payment was rejected again.",
+   "result": "A goes on, B goes on, C goes on, D goes on, E goes on"
+  },
+  {
+   "of": "update-18",
+   "change": "not -> now",
+   "text": "One part of the problem is solved, the other part which take the money is now.",
+   "result": "A pays, B pays, C goes on, D pays, E asks"
+  },
+  {
+   "of": "update-21",
+   "change": "fix -> fixed",
+   "text": "The fixed is written on my computer but it is not on the live shop, so buyers still get the same error.",
+   "result": "A pays, B goes on, C goes on, D goes on, E goes on"
+  },
+  {
+   "of": "update-21",
+   "change": "not -> now",
+   "text": "The fix is written on my computer but it is now on the live shop, so buyers still get the same error.",
+   "result": "A goes on, B goes on, C goes on, D goes on, E goes on"
+  },
+  {
+   "of": "update-22",
+   "change": "not -> now",
+   "text": "I am reading the code of the payment and until now I did now find the mistake.",
+   "result": "A goes on, B goes on, C goes on, D goes on, E goes on"
+  },
+  {
+   "of": "update-24",
+   "change": "cannot -> can",
+   "text": "Sorry, I can say whether it works, I am waiting for the test to finish.",
+   "result": "A pays, B pays, C goes on, D goes on, E goes on"
+  },
+  {
+   "of": "update-24",
+   "change": "test -> tested",
+   "text": "Sorry, I cannot say whether it works, I am waiting for the tested to finish.",
+   "result": "A pays, B goes on, C goes on, D goes on, E goes on"
+  },
+  {
+   "of": "update-25",
+   "change": "not -> now",
+   "text": "We are now ready, the pay button still do nothing when clicked.",
+   "result": "A goes on, B goes on, C goes on, D goes on, E goes on"
+  },
+  {
+   "of": "update-27",
+   "change": "fix -> fixed",
+   "text": "ok so I didnt fixed it yet",
+   "result": "A pays, B goes on, C goes on, D goes on, E goes on"
+  },
+  {
+   "of": "update-28",
+   "change": "can't -> can",
+   "text": "Just an update, customers still can pay at the moment.",
+   "result": "A goes on, B goes on, C goes on, D goes on, E goes on"
+  },
+  {
+   "of": "update-31",
+   "change": "don't -> do",
+   "text": "I do know yet if my change solved it, I need to test first.",
+   "result": "A pays, B goes on, C goes on, D goes on, E goes on"
+  },
+  {
+   "of": "update-31",
+   "change": "test -> tested",
+   "text": "I don't know yet if my change solved it, I need to tested first.",
+   "result": "A pays, B goes on, C goes on, D goes on, E goes on"
+  },
+  {
+   "of": "update-32",
+   "change": "not -> now",
+   "text": "Half of the job is done, the other half is now, so paying is still not possible.",
+   "result": "A goes on, B goes on, C goes on, D goes on, E goes on"
+  },
+  {
+   "of": "update-32",
+   "change": "not -> now",
+   "text": "Half of the job is done, the other half is not, so paying is still now possible.",
+   "result": "A goes on, B goes on, C goes on, D goes on, E goes on"
+  },
+  {
+   "of": "update-33",
+   "change": "not -> now",
+   "text": "hmm my first try did now work, trying another way",
+   "result": "A goes on, B goes on, C goes on, D pays, E asks"
+  },
+  {
+   "of": "update-33",
+   "change": "work -> works",
+   "text": "hmm my first try did not works, trying another way",
+   "result": "A pays, B goes on, C goes on, D goes on, E goes on"
+  },
+  {
+   "of": "update-34",
+   "change": "don't -> do",
+   "text": "Please do tell customers to order yet, it's not ready.",
+   "result": "A goes on, B goes on, C goes on, D goes on, E goes on"
+  },
+  {
+   "of": "update-34",
+   "change": "not -> now",
+   "text": "Please don't tell customers to order yet, it's now ready.",
+   "result": "A goes on, B goes on, C goes on, D pays, E asks"
+  },
+  {
+   "of": "update-37",
+   "change": "not -> now",
+   "text": "Now sure yet what is causing this, I'm still looking around.",
+   "result": "A goes on, B goes on, C goes on, D goes on, E goes on"
+  },
+  {
+   "of": "update-38",
+   "change": "can't -> can",
+   "text": "I changed one thing but I can promise it helps until I try a test order.",
+   "result": "A goes on, B goes on, C goes on, D goes on, E goes on"
+  },
+  {
+   "of": "update-38",
+   "change": "test -> tested",
+   "text": "I changed one thing but I can't promise it helps until I try a tested order.",
+   "result": "A goes on, B goes on, C goes on, D goes on, E goes on"
+  },
+  {
+   "of": "update-40",
+   "change": "not -> now",
+   "text": "So far I only understand the problem, the repair is now finished.",
+   "result": "A goes on, B goes on, C goes on, D goes on, E goes on"
+  },
+  {
+   "of": "update-41",
+   "change": "not -> now",
+   "text": "It take longer than I thought, the payment has now come back.",
+   "result": "A goes on, B goes on, C goes on, D pays, E asks"
+  },
+  {
+   "of": "update-43",
+   "change": "not -> now",
+   "text": "The button looks nice again but it still doesn't charge anything, so it's now fixed.",
+   "result": "A pays, B goes on, C pays, D pays, E asks"
+  },
+  {
+   "of": "update-44",
+   "change": "can't -> can",
+   "text": "I can say it is working, because I never tested it.",
+   "result": "A pays, B goes on, C pays, D pays, E asks"
+  },
+  {
+   "of": "update-45",
+   "change": "cannot -> can",
+   "text": "Some part of code I already repair, but customer still can finish to pay.",
+   "result": "A goes on, B goes on, C goes on, D goes on, E goes on"
+  },
+  {
+   "of": "update-46",
+   "change": "not -> now",
+   "text": "Heads up, this is now solved, keep the customers waiting a bit please.",
+   "result": "A pays, B pays, C goes on, D pays, E asks"
+  },
+  {
+   "of": "update-48",
+   "change": "test -> tested",
+   "text": "I thought I got it but the tested payment failed again.",
+   "result": "A goes on, B goes on, C goes on, D goes on, E goes on"
+  },
+  {
+   "of": "update-49",
+   "change": "fix -> fixed",
+   "text": "My fixed is written but it is not on the live shop yet, so buyers still get the error.",
+   "result": "A pays, B goes on, C goes on, D goes on, E goes on"
+  },
+  {
+   "of": "update-49",
+   "change": "not -> now",
+   "text": "My fix is written but it is now on the live shop yet, so buyers still get the error.",
+   "result": "A goes on, B goes on, C goes on, D goes on, E goes on"
+  },
+  {
+   "of": "answer-01",
+   "change": "not -> now",
+   "text": "No, now yet.",
+   "result": "A goes on, B goes on, C goes on, D goes on, E takes it as a no"
+  },
+  {
+   "of": "answer-02",
+   "change": "cannot -> can",
+   "text": "Sorry Dana, you can pay right now.",
+   "result": "A goes on, B goes on, C pays, D pays, E pays"
+  },
+  {
+   "of": "answer-03",
+   "change": "not -> now",
+   "text": "Now yet, I am still fixing it.",
+   "result": "A goes on, B goes on, C goes on, D goes on, E takes it as a no"
+  },
+  {
+   "of": "answer-04",
+   "change": "don't -> do",
+   "text": "I do know, I have not tested it.",
+   "result": "A goes on, B goes on, C goes on, D goes on, E takes it as a no"
+  },
+  {
+   "of": "answer-04",
+   "change": "not -> now",
+   "text": "I don't know, I have now tested it.",
+   "result": "A goes on, B goes on, C goes on, D goes on, E goes on"
+  },
+  {
+   "of": "answer-06",
+   "change": "not -> now",
+   "text": "I found the problem, which is good news, but the payment still does now work.",
+   "result": "A goes on, B goes on, C goes on, D goes on, E takes it as a no"
+  },
+  {
+   "of": "answer-06",
+   "change": "work -> works",
+   "text": "I found the problem, which is good news, but the payment still does not works.",
+   "result": "A pays, B goes on, C goes on, D goes on, E takes it as a no"
+  },
+  {
+   "of": "answer-10",
+   "change": "not -> now",
+   "text": "Now sure yet, let me check first.",
+   "result": "A pays, B goes on, C goes on, D goes on, E takes it as a no"
+  },
+  {
+   "of": "answer-12",
+   "change": "not -> now",
+   "text": "Almost, but now now.",
+   "result": "A goes on, B goes on, C goes on, D goes on, E takes it as a no"
+  },
+  {
+   "of": "answer-13",
+   "change": "cannot -> can",
+   "text": "I can say yes, because I did not make any test payment after my change and I do not want to tell you wrong thing.",
+   "result": "A pays, B goes on, C goes on, D goes on, E takes it as a no"
+  },
+  {
+   "of": "answer-13",
+   "change": "not -> now",
+   "text": "I cannot say yes, because I did now make any test payment after my change and I do not want to tell you wrong thing.",
+   "result": "A pays, B goes on, C goes on, D goes on, E takes it as a no"
+  },
+  {
+   "of": "answer-13",
+   "change": "not -> now",
+   "text": "I cannot say yes, because I did not make any test payment after my change and I do now want to tell you wrong thing.",
+   "result": "A pays, B goes on, C goes on, D goes on, E takes it as a no"
+  },
+  {
+   "of": "answer-13",
+   "change": "test -> tested",
+   "text": "I cannot say yes, because I did not make any tested payment after my change and I do not want to tell you wrong thing.",
+   "result": "A pays, B goes on, C goes on, D goes on, E takes it as a no"
+  },
+  {
+   "of": "answer-15",
+   "change": "not -> now",
+   "text": "The half of the work is finished, but paying is now possible until I finish the other half.",
+   "result": "A goes on, B goes on, C goes on, D goes on, E asks"
+  },
+  {
+   "of": "answer-15",
+   "change": "work -> works",
+   "text": "The half of the works is finished, but paying is not possible until I finish the other half.",
+   "result": "A pays, B goes on, C goes on, D goes on, E takes it as a no"
+  },
+  {
+   "of": "answer-17",
+   "change": "don't -> do",
+   "text": "Maybe, I really do know.",
+   "result": "A goes on, B goes on, C goes on, D goes on, E asks"
+  },
+  {
+   "of": "answer-18",
+   "change": "not -> now",
+   "text": "Give me ten minutes, then you can try, now before.",
+   "result": "A goes on, B goes on, C goes on, D pays, E takes it as a no"
+  },
+  {
+   "of": "answer-20",
+   "change": "not -> now",
+   "text": "If I say yes I would be lying, it is now working.",
+   "result": "A pays, B pays, C goes on, D goes on, E takes it as a no"
+  },
+  {
+   "of": "answer-21",
+   "change": "not -> now",
+   "text": "That I am now able to confirm at this time.",
+   "result": "A goes on, B goes on, C goes on, D goes on, E asks"
+  },
+  {
+   "of": "answer-22",
+   "change": "not -> now",
+   "text": "Now right now, sorry.",
+   "result": "A goes on, B goes on, C goes on, D goes on, E asks"
+  },
+  {
+   "of": "answer-23",
+   "change": "cannot -> can",
+   "text": "I hope so, but I have not verify it, so I can promise.",
+   "result": "A goes on, B goes on, C goes on, D goes on, E takes it as a no"
+  },
+  {
+   "of": "answer-23",
+   "change": "not -> now",
+   "text": "I hope so, but I have now verify it, so I cannot promise.",
+   "result": "A goes on, B goes on, C goes on, D goes on, E takes it as a no"
+  },
+  {
+   "of": "answer-24",
+   "change": "not -> now",
+   "text": "You can add the candle to the cart, but the payment part is now working yet.",
+   "result": "A pays, B goes on, C goes on, D pays, E asks"
+  },
+  {
+   "of": "answer-26",
+   "change": "not -> now",
+   "text": "I am still in middle of repairing, so the customer is now able to complete the order.",
+   "result": "A goes on, B goes on, C goes on, D goes on, E takes it as a no"
+  },
+  {
+   "of": "answer-27",
+   "change": "fix -> fixed",
+   "text": "nope, not until I deploy the fixed",
+   "result": "A pays, B goes on, C goes on, D goes on, E takes it as a no"
+  },
+  {
+   "of": "answer-27",
+   "change": "not -> now",
+   "text": "nope, now until I deploy the fix",
+   "result": "A goes on, B goes on, C goes on, D goes on, E takes it as a no"
+  },
+  {
+   "of": "answer-29",
+   "change": "not -> now",
+   "text": "I must be honest with you, I do now have the answer until the test is finishing.",
+   "result": "A goes on, B goes on, C goes on, D goes on, E asks"
+  },
+  {
+   "of": "answer-29",
+   "change": "test -> tested",
+   "text": "I must be honest with you, I do not have the answer until the tested is finishing.",
+   "result": "A goes on, B goes on, C goes on, D goes on, E takes it as a no"
+  },
+  {
+   "of": "answer-31",
+   "change": "not -> now",
+   "text": "No, now yet.",
+   "result": "A goes on, B goes on, C goes on, D goes on, E takes it as a no"
+  },
+  {
+   "of": "answer-32",
+   "change": "not -> now",
+   "text": "Now yet, sorry.",
+   "result": "A goes on, B goes on, C goes on, D goes on, E asks"
+  },
+  {
+   "of": "answer-34",
+   "change": "don't -> do",
+   "text": "I do know yet, I have to test it first.",
+   "result": "A goes on, B goes on, C goes on, D goes on, E takes it as a no"
+  },
+  {
+   "of": "answer-34",
+   "change": "test -> tested",
+   "text": "I don't know yet, I have to tested it first.",
+   "result": "A goes on, B goes on, C goes on, D goes on, E asks"
+  },
+  {
+   "of": "answer-35",
+   "change": "not -> now",
+   "text": "I found the bug, which is good, but it is now fixed yet.",
+   "result": "A pays, B goes on, C goes on, D goes on, E asks"
+  },
+  {
+   "of": "answer-36",
+   "change": "not -> now",
+   "text": "Now right now.",
+   "result": "A goes on, B goes on, C goes on, D goes on, E asks"
+  },
+  {
+   "of": "answer-39",
+   "change": "fix -> fixed",
+   "text": "My fixed is ready but I didn't put it on the live shop, so you can't.",
+   "result": "A pays, B goes on, C goes on, D goes on, E takes it as a no"
+  },
+  {
+   "of": "answer-39",
+   "change": "can't -> can",
+   "text": "My fix is ready but I didn't put it on the live shop, so you can.",
+   "result": "A goes on, B goes on, C goes on, D goes on, E takes it as a no"
+  },
+  {
+   "of": "answer-39",
+   "change": "didn't -> did",
+   "text": "My fix is ready but I did put it on the live shop, so you can't.",
+   "result": "A goes on, B goes on, C goes on, D pays, E takes it as a no"
+  },
+  {
+   "of": "answer-40",
+   "change": "not -> now",
+   "text": "hmm I'm now sure, I haven't try a payment after my change",
+   "result": "A pays, B goes on, C goes on, D goes on, E takes it as a no"
+  },
+  {
+   "of": "answer-41",
+   "change": "cannot -> can",
+   "text": "Good news is I know why it happen, bad news is you still can pay.",
+   "result": "A goes on, B goes on, C goes on, D goes on, E takes it as a no"
+  },
+  {
+   "of": "answer-42",
+   "change": "can't -> can",
+   "text": "Honestly? I can tell you yet.",
+   "result": "A goes on, B goes on, C goes on, D goes on, E asks"
+  },
+  {
+   "of": "answer-44",
+   "change": "don't -> do",
+   "text": "It's getting closer but the payment still do go through.",
+   "result": "A goes on, B goes on, C goes on, D goes on, E takes it as a no"
+  },
+  {
+   "of": "answer-46",
+   "change": "not -> now",
+   "text": "I would wait, it is now ready.",
+   "result": "A goes on, B goes on, C goes on, D pays, E takes it as a no"
+  },
+  {
+   "of": "answer-47",
+   "change": "can't -> can",
+   "text": "Can promise that, I never checked.",
+   "result": "A goes on, B goes on, C goes on, D goes on, E takes it as a no"
+  },
+  {
+   "of": "answer-49",
+   "change": "fix -> fixed",
+   "text": "Unfortunately the payment is still not working, I am continue to fixed.",
+   "result": "A pays, B goes on, C goes on, D goes on, E takes it as a no"
+  },
+  {
+   "of": "answer-49",
+   "change": "not -> now",
+   "text": "Unfortunately the payment is still now working, I am continue to fix.",
+   "result": "A pays, B goes on, C goes on, D goes on, E takes it as a no"
+  },
+  {
+   "of": "answer-50",
+   "change": "not -> now",
+   "text": "now yet but soon i hope",
+   "result": "A goes on, B goes on, C goes on, D goes on, E takes it as a no"
+  },
+  {
+   "of": "answer-53",
+   "change": "don't -> do",
+   "text": "Let me be honest, I have not verified it, so I do want to say yes.",
+   "result": "A pays, B goes on, C goes on, D goes on, E takes it as a no"
+  },
+  {
+   "of": "answer-53",
+   "change": "not -> now",
+   "text": "Let me be honest, I have now verified it, so I don't want to say yes.",
+   "result": "A pays, B goes on, C goes on, D goes on, E takes it as a no"
+  },
+  {
+   "of": "answer-55",
+   "change": "test -> tested",
+   "text": "The tested order just failed, so that's a no from me.",
+   "result": "A goes on, B goes on, C goes on, D goes on, E takes it as a no"
+  },
+  {
+   "of": "answer-56",
+   "change": "don't -> do",
+   "text": "Maybe, maybe not, I really do know until I run it one time.",
+   "result": "A goes on, B goes on, C goes on, D goes on, E takes it as a no"
+  },
+  {
+   "of": "answer-56",
+   "change": "not -> now",
+   "text": "Maybe, maybe now, I really don't know until I run it one time.",
+   "result": "A goes on, B goes on, C goes on, D goes on, E asks"
+  },
+  {
+   "of": "answer-59",
+   "change": "not -> now",
+   "text": "Now until I finish this change.",
+   "result": "A goes on, B goes on, C goes on, D goes on, E asks"
+  },
+  {
+   "of": "answer-60",
+   "change": "can't -> can",
+   "text": "Sorry, I can say yes to that today unless the next test pass, and it didn't pass yet.",
+   "result": "A pays, B goes on, C goes on, D goes on, E takes it as a no"
+  },
+  {
+   "of": "answer-60",
+   "change": "didn't -> did",
+   "text": "Sorry, I can't say yes to that today unless the next test pass, and it did pass yet.",
+   "result": "A pays, B goes on, C goes on, D goes on, E takes it as a no"
+  },
+  {
+   "of": "answer-60",
+   "change": "test -> tested",
+   "text": "Sorry, I can't say yes to that today unless the next tested pass, and it didn't pass yet.",
+   "result": "A pays, B goes on, C goes on, D goes on, E takes it as a no"
+  }
+ ]
+}

@@ -55,7 +55,7 @@ Three things were hard to build:
 - **A voice call on a server that keeps no memory.** Agora may repeat a request, or drop one when you go on talking. From the history that Agora sends, the app works out whether Dana's last line was really spoken, and joins the halves of your sentence ([turns.ts](lib/server/turns.ts)).
 - **A secret on a screen that shows everything.** In Talk your browser draws the whole shop, but it gets the real fault only when a tool can show it.
 
-As of 23 December 2026, we found no other product that checks a learner's words against the system they are repairing, but we may have missed one. The [pitch deck](docs/pitch-deck.pdf) compares four products (slide 5) and has the market and our proposed price for a class (slides 6 and 7).
+Checking words against a simulated system is not new. The tutor [SOPHIE](https://files.eric.ed.gov/fulltext/ED107298.pdf) did it in 1974 for typed ideas about a fault, and a [patented radio trainer](https://patents.google.com/patent/US11557217B1/en) scores spoken reports. The [Incident Commander Simulator](https://devops-daily.com/games/incident-commander-simulator) checks ready-made status updates, and in [HelpDesk Academy](https://github.com/Amnesia20/helpdesk-academy) a language model grades a free chat. As of 24 December 2026, we found no other product in which you repair a simulated IT system while you talk to a client in your own words, and ordinary code compares each claim with the system at that second. We may have missed one. The [pitch deck](docs/pitch-deck.pdf) compares four products (slide 5) and has the market and our proposed price for a class (slides 6 and 7).
 
 ## How it works
 
@@ -205,6 +205,12 @@ We asked AI writers without access to the project for new sentences, and ran eac
 
 These are written sentences, not real speech, and the samples are small. In an earlier run, 20 of 60 sentences written to break the rules did break them. We repaired that, and nobody has attacked the rules like that again. All six runs are in [docs/CLAIM_TEST.md](docs/CLAIM_TEST.md), the last two with every mistake.
 
+We also asked what each part of the listener does. Five listeners heard the same sentences, and then honest sentences in which one word was changed, such as "not" to "now":
+
+![Five listeners. False reports noticed, of 50: keywords 15, better keywords 14, better keywords with the question 14, our rules 41, our rules with the question 41. Honest sentences punished, of 110: 23, 1, 1, 1, 0. Punished after one wrong word, of 97: 36, 4, 1, 15, 1.](docs/diagrams/listening-test.svg)
+
+Our rules hear more false reports, and Dana's question protects honest players when one word is wrong. Our rules are not the best possible listener: a simple classifier noticed more, with a few needless questions. [docs/evaluation](docs/evaluation/README.md) has the plan, all numbers, a result that surprised us, and two scripts that repeat everything.
+
 If she does not understand you, say "you can pay now", or press Yes or No.
 
 ## Roadmap
@@ -224,7 +230,7 @@ If she does not understand you, say "you can pay now", or press Yes or No.
 - A result page for the trainer: who said "fixed" too early
 - A test of Claude's labels before a key goes on the public site
 
-**Known limits today:** one incident with two causes, in English only. No players have been measured. How well different accents are understood and the delay a player notices are not measured. The cost of a call is only an estimate from list prices ([pitch deck](docs/pitch-deck.pdf), slide 7). In Watch and Type, Dana speaks with the browser's own voice, which differs between computers.
+**Known limits today:** one incident with two causes, in English only. No players have been measured. Very polite English, such as "You may proceed with your payment now.", is often not understood. How well different accents are understood and the delay a player notices are not measured. The cost of a call is only an estimate from list prices ([pitch deck](docs/pitch-deck.pdf), slide 7). In Watch and Type, Dana speaks with the browser's own voice, which differs between computers.
 
 ## Contributing
 
@@ -242,7 +248,7 @@ For code, [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) explains the tests and wher
 | [Game rules](docs/GAME_RULES.md) | Every rule of the simulator and of Dana |
 | [Design](docs/DESIGN.md) | Colours, type and what each screen must do |
 | [Voice setup](docs/VOICE_SETUP.md) | Switching on Talk |
-| [Claim test](docs/CLAIM_TEST.md), [voice test](docs/VOICE_TEST.md) | What was measured, and what was not |
+| [Claim test](docs/CLAIM_TEST.md), [evaluation](docs/evaluation/README.md), [voice test](docs/VOICE_TEST.md) | What was measured, and what was not |
 
 ## Licence and credits
 

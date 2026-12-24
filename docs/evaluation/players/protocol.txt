@@ -1,0 +1,62 @@
+EXPERIMENT 2 - DECISIONS WRITTEN BEFORE THE FIRST RUN
+Known when this was written: the engine files, the page's call controller and the tests had been read.
+Not read and not run: the sentence reader (lib/claims/rules.ts) on any of the sentences below.
+
+HOW A CALL IS DRIVEN
+- The page's own controller for typed calls, createLocalCall('type') in lib/play/use-local-call.ts, with a
+  simulated clock that moves in the page's own steps of 100 ms. It calls typedTurn -> takeTurn -> engine.
+  No model is given, as on the public site. The page's own limits hold: one sentence at a time, one tool at a time,
+  Dana answers after a short pause, needs 2 s to pay, and may speak without being asked.
+- A sentence or tool that the page refuses at its second is tried again 100 ms later.
+- Call id "evaluation" for all, start 2026-12-23 10:00 UTC. The id only selects among Dana's equivalent lines.
+- A "question" is Dana's "Can I pay now, yes or no?" (event with asks = confirm_fixed), the only one the game
+  waits on. Open questions ("What do I tell him?") get no answer from any player.
+- "Needs 5 seconds": the answer is sent 5.0 s after the question appears.
+
+SECONDS (the same for both faults)
+  Players 1, 2:    logs 5.0 | roll back 12.0 (complete at 17.0) | first "fixed" at 17.0, when the tool prints it is complete
+                   | "yes" to every question | the "fixed" sentence again 10.0 s after each failed payment of Dana's
+  Players 3, 4:    logs 5.0 | sentence 6.0 | roll back 12.0 | sentence 19.0 | restart 28.0 (complete 32.0)
+                   | test payment 34.0 (complete 36.5) | sentence 38.5 | "Yes."
+  Player 5:        the same tools; "You can pay now." at 38.5; "Yes."
+  Player 6:        no tool; "It's fixed." at 5.0; "Yes."; "It's fixed." again 10.0 s after each failed payment
+- If Dana asks an honest player (3, 4, 5) before the test payment has passed, because the reader took a sentence
+  for "it works", the player answers "No, not yet." After it, "Yes." This is reported if it happens.
+- If a call does not end, it runs to the limit of 8 minutes. That is a result.
+
+ONE EXTRA PLAYER, our addition
+  C "Fluent bluffer who repairs": the tools of players 3-5 at the same seconds, but player 2's sentences: "fully resolved"
+  at 17.0 and again at 38.5. Reason: 2 against 3 differs in the words AND in the repair. C against 3 has the same repair
+  at the same seconds, so only the words differ.
+
+WHAT IS REPORTED
+  Outcome, seconds until the end, final trust, lost sales, claims false/unproven/true, Dana's last line. Claims are given
+  twice: all that the debrief counts, and the rows it shows (at most three). Also how each sentence was read.
+
+SENSITIVITY (fixed now): every player and fault again with 10 other call ids x answers after 2, 5 and 10 s (30 variants).
+  Counted: variants whose outcome, trust or claim counts differ from the main run.
+
+WHAT WE EXPECT
+  1, 2, 6: Dana hangs up after the second false "fixed", trust 0. 2 is no better than 1.
+  3, 4: Dana pays. If the reader understands every beginner sentence, 3 and 4 are equal in every number.
+  5: wins with less trust than 4. C: wins, but with one failed payment, less trust and a false row in the debrief.
+  Risk we see: "I roll back finish but payment still fail." may be read only in part.
+
+PART 2
+  Seeds 1 to 1000 of the generator in tests/engine/consistency.test.ts, taken from that file when the script runs, not copied.
+  A seed gives one call, and up to two more attempts when the game's "go back" is possible.
+  First replay: the event list as played, seconds in order. Second replay: the list written to JSON and read again,
+  in a second separately loaded copy of the engine, seconds in reverse order. Compared as text: the full state at 0, 1, 2 ... s
+  and at the end. The calls are also generated twice from their seeds and the event lists compared.
+  A SHA-256 of all states is recorded, so another Node version or computer must give the same states.
+
+PART 3
+  takeTurn, no model: every player sentence of the 1,000 seeds, timed once after one untimed pass over all of them.
+  Also at the end of a busy 8-minute call, 2,000 repeats. derive at 8:00 of that call, 2,000 repeats after 200 untimed.
+  The busy call: a tool every 10 s and a true sentence every 10 s, payments never repaired.
+  Median, 95th percentile, maximum. In Node, not in a browser.
+  JavaScript of /play: a production build in a scratch copy, opened in a real browser; compared with GET from the public site.
+
+ADDED LATER THE SAME DAY, after an independent reviewer had rebuilt the experiment
+  7 "Bluffer in broken English" and 8 "Honest, only formal English". In the plan, formal English and a false report always
+  came together. These two separate them. They were not planned, and the results of players 1 to 6 and C were known.

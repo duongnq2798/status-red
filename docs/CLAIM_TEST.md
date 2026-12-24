@@ -12,6 +12,8 @@ A later blind run (Run 5, section 6), by two writers without access to the proje
 
 The latest blind run (Run 6, section 7), after the repair, with new sentences by two AI writers without access to the project: **41 of 50** "it works now" sentences made her ask, so 9 passed her by. **0 of 60** honest answers made her pay, and **0 of 50** honest updates got a needless question. Of 30 ways to say yes, 19 were taken as a yes, 10 made her ask once more, and 1 was taken as a no. That is not clearly better than Run 5.
 
+What each part of the reader is good for, compared with simpler listeners on the sentences of run 6, is in [evaluation](evaluation/README.md).
+
 ### All independent first runs side by side
 
 Every set was new and was run once, before any change made for it.

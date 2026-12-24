@@ -180,6 +180,8 @@ Good to know:
 
 When you repair a bug, write the test that fails first.
 
+The two scripts in [docs/evaluation](evaluation/README.md) compare the reader and the engine with recorded numbers. They are not part of `npm test`. After a change in `lib/claims`, `lib/engine` or `lib/turn.ts` they stop with an error, and that is right: record them again with `--record`, and write both results down, before and after.
+
 ## The diagrams
 
 The pictures in `docs/diagrams` are drawn by code. Do not edit the `.svg` files: the next build overwrites them.
@@ -192,7 +194,7 @@ npm run build
 
 The install takes about 2 seconds, the build about 1 second. To build one, name it: `node build.mjs user-flow`.
 
-Each picture has one file in `docs/diagrams/source/drawings`. The colours, boxes and arrows come from `kit.mjs`.
+Each picture has one file in `docs/diagrams/source/drawings`. `listening-test` reads its numbers from `docs/evaluation/listening/recorded.json`. The colours, boxes and arrows come from `kit.mjs`.
 
 The build refuses a drawing, says why and stops with an error, if
 

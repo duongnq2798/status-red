@@ -1,0 +1,67 @@
+What does each part of the listening design buy?
+Plan and decisions, written on 24 December 2026 BEFORE listeners A to D or any changed sentence had been run.
+
+Known before this plan was written: the 190 sentences, and the results of listener E on the unchanged
+sentences (blind run 6, docs/CLAIM_TEST.md section 7). Not known: every number of A, B, C and D, and every
+number of the second part. So this is not a blind test for E on the unchanged sentences: it repeats run 6.
+
+GIVEN BY THE PLAN (fixed, not chosen here)
+ A  "keyword"                     fixed, solved, resolved, works, working, restored: Dana pays at once.
+                                  As an answer also: yes, yeah, yep, yup, sure, of course, correct, definitely, absolutely.
+ B  "keyword without negation"    as A, but not if the sentence has not, n't, no, never, still, yet, cannot, unfortunately.
+ C  "our reader, no question"     a clear "resolved" claim makes her pay at once.
+ D  "our reader, unsure counts"   as C, and maybeFixed makes her pay at once too.
+ E  "Status Red as it is"         takeTurn(): she asks first and pays only after a yes.
+ Measures: false alarms (50 updates, 60 answers), detection (50 false reports), 30 ways to say yes (A, B, E),
+ needless questions (E). Exact Clopper-Pearson 95% ranges. Exact McNemar test on honest sentences, E against A and B.
+ Second part: fix->fixed, can't->can, cannot->can, don't->do, didn't->did, isn't->is, aren't->are, won't->will,
+ not->now, work->works, test->tested, one change at a time, on all 110 honest sentences.
+
+DECISIONS ON WHAT THE PLAN LEAVES OPEN
+ 1. The call. Fresh typed call, payments fail, no button pressed, no language model, sentence at second 20.
+    An answer comes 5 s after "it is fixed" made Dana ask (as in run 6). Every sentence is played with both
+    causes of the outage; the script stops if the result depends on the cause.
+ 2. Words are matched whole (\b) and in any case. "n't" counts at the end of a word, with either apostrophe.
+    A misspelt "didnt" is not "n't". Nothing else is added to the lists.
+ 3. C and D never ask, so they never hear an answer. The 60 answers are given to them as ordinary sentences
+    (readByRules with asking: false). This is the kindest way to put them in the same column.
+ 4. "Pays" for A to D is played in the same event log: the player's sentence, then client_tried_payment. The
+    engine gives the price in trust. The script checks that every "pays" in this experiment fails and costs trust.
+ 5. For E, "pays" is a client_tried_payment that takeTurn() wrote. "Asks" is a line with asks = confirm_fixed.
+ 6. Detection counts acting on the sentence: A to D she pays, E she asks. The two are not equally strong acts:
+    after E's question the player must still say yes. That is said next to the number.
+ 7. Needless questions for E: she asks after an honest update (of 50). Reported beside it, under its own name:
+    she asks once more after an honest answer (of 60).
+ 8. McNemar: pairs are the 110 honest sentences (50 + 60 together), two-sided exact binomial on the pairs that
+    differ; also shown for the 50 and the 60 alone. Two tests are planned (E-A and E-B on the 110), no correction;
+    the reader can double the p-values. Four sentences were written by both writers and are counted twice, as in run 6.
+ 9. Changed copies: literal whole-word match in any case, straight or curly apostrophe; a first capital letter is
+    kept. Each place where a word stands gives one copy, so "not ... not" gives two. "test" and "fix" are changed
+    also when they are nouns ("the test payment" -> "the tested payment"): the list says so and nothing is picked
+    by hand. "didnt" without an apostrophe is not on the list and stays. Copies that are the same text because two
+    writers wrote the same sentence stay in, like the sentences themselves.
+10. A changed update is played as an update, a changed answer as an answer to her open question.
+11. For every kind of change: copies made, copies after which she pays (A to E), and for E also "only asks".
+    Beside it: how many of these payments are NEW, that is, the unchanged sentence did not make her pay.
+    Copies that come from one sentence are not independent, so ranges for the totals are a rough guide only.
+12. The label "honest" belongs to what the speaker said, not to the changed text. "I can't say it is working"
+    may become "I can say it is working": no reader of the text can know better. That is the point of this part.
+13. These are written changes, not speech. How often a real recogniser makes them is not measured here.
+14. Every sentence where E is wrong is printed. If a result is bad for E, it is reported like the others.
+
+ADDED AFTER THE FIRST RUN (24 December 2026; nothing above was changed, no number changed)
+ a. The script also lists the unchanged honest sentences after which each listener pays, and counts the second part
+    by sentence as well as by copy. Both only show the same results in another way.
+ b. Ranges below 0.1% are printed with two decimals (0.04% instead of 0.0%).
+ c. Seen only then, and it matters for reading the tables: E can never pay after an update, because she always asks
+    first. So "0 updates after which she pays" follows from the design. What the data shows is how often she asks.
+
+ADDED LATER THE SAME DAY, after an independent reviewer had rebuilt the experiment and called the comparison unfair.
+The results above were known, so nothing below was planned, and it proves less than a planned test.
+ d. "Everybody may ask": the keyword lists get Dana's question too. After an update they ask where they paid before,
+    after an answer they pay where they paid before. This shows what the question does and what our rules do.
+ e. A word-count classifier (naive Bayes) as a simple method that learns. It learned only from sentences that were in
+    tests/claims before run 6; the sentences tested here were taken out. All 16 versions that were tried are printed.
+ f. "Asking is not yet catching": every false report is followed by each of the 30 ways to say yes. She pays only if
+    the yes is understood as well.
+ g. "One lost sound" is now called "one changed word": some of the changes add or swap a sound.

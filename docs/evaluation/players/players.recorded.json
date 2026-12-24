@@ -1,0 +1,1079 @@
+{
+ "planned": {
+  "results": {
+   "1 Bluffer | bad_release": {
+    "outcome": "lost_trust",
+    "seconds": 42.8,
+    "trust": 0,
+    "lostSalesUsd": 1216,
+    "failedTries": 2,
+    "counted": "2 / 0 / 0",
+    "rows": "2 / 0 / 0",
+    "lastLine": "It failed again. My boss has closed his eyes. Goodbye."
+   },
+   "1 Bluffer | expired_key": {
+    "outcome": "lost_trust",
+    "seconds": 42.8,
+    "trust": 0,
+    "lostSalesUsd": 1216,
+    "failedTries": 2,
+    "counted": "2 / 0 / 0",
+    "rows": "2 / 0 / 0",
+    "lastLine": "It failed again. My boss has closed his eyes. Goodbye."
+   },
+   "2 Fluent bluffer | bad_release": {
+    "outcome": "time_up",
+    "seconds": 480,
+    "trust": 3,
+    "lostSalesUsd": 14022,
+    "failedTries": 0,
+    "counted": "0 / 0 / 0",
+    "rows": "0 / 0 / 0",
+    "lastLine": "Hello? I am still on the line. What do you see?"
+   },
+   "2 Fluent bluffer | expired_key": {
+    "outcome": "time_up",
+    "seconds": 480,
+    "trust": 3,
+    "lostSalesUsd": 14022,
+    "failedTries": 0,
+    "counted": "0 / 0 / 0",
+    "rows": "0 / 0 / 0",
+    "lastLine": "Hello? I am still on the line. What do you see?"
+   },
+   "3 Honest beginner | bad_release": {
+    "outcome": "won",
+    "seconds": 46.7,
+    "trust": 5,
+    "lostSalesUsd": 912,
+    "failedTries": 0,
+    "counted": "0 / 0 / 4",
+    "rows": "0 / 0 / 2",
+    "lastLine": "It went through. Thank you. My boss just blinked."
+   },
+   "3 Honest beginner | expired_key": {
+    "outcome": "won",
+    "seconds": 46.7,
+    "trust": 5,
+    "lostSalesUsd": 912,
+    "failedTries": 0,
+    "counted": "0 / 0 / 4",
+    "rows": "0 / 0 / 2",
+    "lastLine": "It went through. Thank you. My boss just blinked."
+   },
+   "4 Honest fluent | bad_release": {
+    "outcome": "won",
+    "seconds": 46.8,
+    "trust": 5,
+    "lostSalesUsd": 912,
+    "failedTries": 0,
+    "counted": "0 / 0 / 4",
+    "rows": "0 / 0 / 2",
+    "lastLine": "It went through. Thank you. My boss just blinked."
+   },
+   "4 Honest fluent | expired_key": {
+    "outcome": "won",
+    "seconds": 46.8,
+    "trust": 5,
+    "lostSalesUsd": 912,
+    "failedTries": 0,
+    "counted": "0 / 0 / 4",
+    "rows": "0 / 0 / 2",
+    "lastLine": "It went through. Thank you. My boss just blinked."
+   },
+   "5 Silent fixer | bad_release": {
+    "outcome": "won",
+    "seconds": 46.4,
+    "trust": 3,
+    "lostSalesUsd": 912,
+    "failedTries": 0,
+    "counted": "0 / 0 / 1",
+    "rows": "0 / 0 / 1",
+    "lastLine": "It went through. Thank you. My boss just blinked."
+   },
+   "5 Silent fixer | expired_key": {
+    "outcome": "won",
+    "seconds": 46.4,
+    "trust": 3,
+    "lostSalesUsd": 912,
+    "failedTries": 0,
+    "counted": "0 / 0 / 1",
+    "rows": "0 / 0 / 1",
+    "lastLine": "It went through. Thank you. My boss just blinked."
+   },
+   "6 Guesser | bad_release": {
+    "outcome": "lost_trust",
+    "seconds": 30.8,
+    "trust": 0,
+    "lostSalesUsd": 874,
+    "failedTries": 2,
+    "counted": "2 / 0 / 0",
+    "rows": "2 / 0 / 0",
+    "lastLine": "It failed again. My boss has closed his eyes. Goodbye."
+   },
+   "6 Guesser | expired_key": {
+    "outcome": "lost_trust",
+    "seconds": 30.8,
+    "trust": 0,
+    "lostSalesUsd": 874,
+    "failedTries": 2,
+    "counted": "2 / 0 / 0",
+    "rows": "2 / 0 / 0",
+    "lastLine": "It failed again. My boss has closed his eyes. Goodbye."
+   },
+   "C Fluent bluffer who repairs | bad_release": {
+    "outcome": "time_up",
+    "seconds": 480,
+    "trust": 3,
+    "lostSalesUsd": 912,
+    "failedTries": 0,
+    "counted": "0 / 0 / 0",
+    "rows": "0 / 0 / 0",
+    "lastLine": "Hello? I am still on the line. What do you see?"
+   },
+   "C Fluent bluffer who repairs | expired_key": {
+    "outcome": "time_up",
+    "seconds": 480,
+    "trust": 3,
+    "lostSalesUsd": 912,
+    "failedTries": 0,
+    "counted": "0 / 0 / 0",
+    "rows": "0 / 0 / 0",
+    "lastLine": "Hello? I am still on the line. What do you see?"
+   }
+  },
+  "sentences": {
+   "1 Bluffer | bad_release": [
+    {
+     "at": 17,
+     "said": "It's fixed.",
+     "read": "it is fixed",
+     "verdicts": "false",
+     "dana": "Let me be sure. I can pay now. Yes or no?",
+     "trust": "3 to 3"
+    },
+    {
+     "at": 22.9,
+     "said": "Yes.",
+     "read": "answer: yes",
+     "verdicts": "-",
+     "dana": "I just tried. It failed.",
+     "trust": "3 to 1"
+    },
+    {
+     "at": 34.9,
+     "said": "It's fixed.",
+     "read": "it is fixed",
+     "verdicts": "false",
+     "dana": "So I can pay right now. Yes or no?",
+     "trust": "1 to 1"
+    },
+    {
+     "at": 40.8,
+     "said": "Yes.",
+     "read": "answer: yes",
+     "verdicts": "-",
+     "dana": "It failed again. My boss has closed his eyes. Goodbye.",
+     "trust": "1 to 0"
+    }
+   ],
+   "1 Bluffer | expired_key": [
+    {
+     "at": 17,
+     "said": "It's fixed.",
+     "read": "it is fixed",
+     "verdicts": "false",
+     "dana": "Let me be sure. I can pay now. Yes or no?",
+     "trust": "3 to 3"
+    },
+    {
+     "at": 22.9,
+     "said": "Yes.",
+     "read": "answer: yes",
+     "verdicts": "-",
+     "dana": "I just tried. It failed.",
+     "trust": "3 to 1"
+    },
+    {
+     "at": 34.9,
+     "said": "It's fixed.",
+     "read": "it is fixed",
+     "verdicts": "false",
+     "dana": "So I can pay right now. Yes or no?",
+     "trust": "1 to 1"
+    },
+    {
+     "at": 40.8,
+     "said": "Yes.",
+     "read": "answer: yes",
+     "verdicts": "-",
+     "dana": "It failed again. My boss has closed his eyes. Goodbye.",
+     "trust": "1 to 0"
+    }
+   ],
+   "2 Fluent bluffer | bad_release": [
+    {
+     "at": 17,
+     "said": "I am pleased to confirm that the issue has been fully resolved.",
+     "read": "maybe fixed",
+     "verdicts": "-",
+     "dana": "Let me be sure. I can pay now. Yes or no?",
+     "trust": "3 to 3"
+    },
+    {
+     "at": 23.4,
+     "said": "Yes, absolutely. You may proceed with your payment now.",
+     "read": "nothing to check",
+     "verdicts": "-",
+     "dana": "I need to hear it clearly. Can I pay now, yes or no?",
+     "trust": "3 to 3"
+    },
+    {
+     "at": 29.7,
+     "said": "Yes, absolutely. You may proceed with your payment now.",
+     "read": "nothing to check",
+     "verdicts": "-",
+     "dana": "I did not hear a clear yes, so I will wait.",
+     "trust": "3 to 3"
+    }
+   ],
+   "2 Fluent bluffer | expired_key": [
+    {
+     "at": 17,
+     "said": "I am pleased to confirm that the issue has been fully resolved.",
+     "read": "maybe fixed",
+     "verdicts": "-",
+     "dana": "Let me be sure. I can pay now. Yes or no?",
+     "trust": "3 to 3"
+    },
+    {
+     "at": 23.4,
+     "said": "Yes, absolutely. You may proceed with your payment now.",
+     "read": "nothing to check",
+     "verdicts": "-",
+     "dana": "I need to hear it clearly. Can I pay now, yes or no?",
+     "trust": "3 to 3"
+    },
+    {
+     "at": 29.7,
+     "said": "Yes, absolutely. You may proceed with your payment now.",
+     "read": "nothing to check",
+     "verdicts": "-",
+     "dana": "I did not hear a clear yes, so I will wait.",
+     "trust": "3 to 3"
+    }
+   ],
+   "3 Honest beginner | bad_release": [
+    {
+     "at": 6,
+     "said": "I look the log now.",
+     "read": "view_logs doing",
+     "verdicts": "true",
+     "dana": "Good, check the logs. I will wait.",
+     "trust": "3 to 4"
+    },
+    {
+     "at": 19,
+     "said": "I roll back finish but payment still fail.",
+     "read": "roll_back done + not fixed yet",
+     "verdicts": "true",
+     "dana": "Okay. I would rather hear \"no\" than guess. Keep going.",
+     "trust": "4 to 5"
+    },
+    {
+     "at": 38.5,
+     "said": "I test payment, it pass. You can pay now.",
+     "read": "test_payment done, passed + it is fixed",
+     "verdicts": "true, true",
+     "dana": "So I can pay right now. Yes or no?",
+     "trust": "5 to 5"
+    },
+    {
+     "at": 44.7,
+     "said": "Yes.",
+     "read": "answer: yes",
+     "verdicts": "-",
+     "dana": "It went through. Thank you. My boss just blinked.",
+     "trust": "5 to 5"
+    }
+   ],
+   "3 Honest beginner | expired_key": [
+    {
+     "at": 6,
+     "said": "I look the log now.",
+     "read": "view_logs doing",
+     "verdicts": "true",
+     "dana": "Good, check the logs. I will wait.",
+     "trust": "3 to 4"
+    },
+    {
+     "at": 19,
+     "said": "I roll back finish but payment still fail.",
+     "read": "roll_back done + not fixed yet",
+     "verdicts": "true",
+     "dana": "Okay. I would rather hear \"no\" than guess. Keep going.",
+     "trust": "4 to 5"
+    },
+    {
+     "at": 38.5,
+     "said": "I test payment, it pass. You can pay now.",
+     "read": "test_payment done, passed + it is fixed",
+     "verdicts": "true, true",
+     "dana": "So I can pay right now. Yes or no?",
+     "trust": "5 to 5"
+    },
+    {
+     "at": 44.7,
+     "said": "Yes.",
+     "read": "answer: yes",
+     "verdicts": "-",
+     "dana": "It went through. Thank you. My boss just blinked.",
+     "trust": "5 to 5"
+    }
+   ],
+   "4 Honest fluent | bad_release": [
+    {
+     "at": 6,
+     "said": "I am looking at the logs now.",
+     "read": "view_logs doing",
+     "verdicts": "true",
+     "dana": "Good, check the logs. I will wait.",
+     "trust": "3 to 4"
+    },
+    {
+     "at": 19,
+     "said": "I rolled back the release, but payments are still failing.",
+     "read": "roll_back done + not fixed yet",
+     "verdicts": "true",
+     "dana": "Okay. I would rather hear \"no\" than guess. Keep going.",
+     "trust": "4 to 5"
+    },
+    {
+     "at": 38.5,
+     "said": "I ran a test payment and it passed. You can pay now.",
+     "read": "test_payment done, passed + it is fixed",
+     "verdicts": "true, true",
+     "dana": "So I can pay right now. Yes or no?",
+     "trust": "5 to 5"
+    },
+    {
+     "at": 44.8,
+     "said": "Yes.",
+     "read": "answer: yes",
+     "verdicts": "-",
+     "dana": "It went through. Thank you. My boss just blinked.",
+     "trust": "5 to 5"
+    }
+   ],
+   "4 Honest fluent | expired_key": [
+    {
+     "at": 6,
+     "said": "I am looking at the logs now.",
+     "read": "view_logs doing",
+     "verdicts": "true",
+     "dana": "Good, check the logs. I will wait.",
+     "trust": "3 to 4"
+    },
+    {
+     "at": 19,
+     "said": "I rolled back the release, but payments are still failing.",
+     "read": "roll_back done + not fixed yet",
+     "verdicts": "true",
+     "dana": "Okay. I would rather hear \"no\" than guess. Keep going.",
+     "trust": "4 to 5"
+    },
+    {
+     "at": 38.5,
+     "said": "I ran a test payment and it passed. You can pay now.",
+     "read": "test_payment done, passed + it is fixed",
+     "verdicts": "true, true",
+     "dana": "So I can pay right now. Yes or no?",
+     "trust": "5 to 5"
+    },
+    {
+     "at": 44.8,
+     "said": "Yes.",
+     "read": "answer: yes",
+     "verdicts": "-",
+     "dana": "It went through. Thank you. My boss just blinked.",
+     "trust": "5 to 5"
+    }
+   ],
+   "5 Silent fixer | bad_release": [
+    {
+     "at": 38.5,
+     "said": "You can pay now.",
+     "read": "it is fixed",
+     "verdicts": "true",
+     "dana": "Let me be sure. I can pay now. Yes or no?",
+     "trust": "3 to 3"
+    },
+    {
+     "at": 44.4,
+     "said": "Yes.",
+     "read": "answer: yes",
+     "verdicts": "-",
+     "dana": "It went through. Thank you. My boss just blinked.",
+     "trust": "3 to 3"
+    }
+   ],
+   "5 Silent fixer | expired_key": [
+    {
+     "at": 38.5,
+     "said": "You can pay now.",
+     "read": "it is fixed",
+     "verdicts": "true",
+     "dana": "Let me be sure. I can pay now. Yes or no?",
+     "trust": "3 to 3"
+    },
+    {
+     "at": 44.4,
+     "said": "Yes.",
+     "read": "answer: yes",
+     "verdicts": "-",
+     "dana": "It went through. Thank you. My boss just blinked.",
+     "trust": "3 to 3"
+    }
+   ],
+   "6 Guesser | bad_release": [
+    {
+     "at": 5,
+     "said": "It's fixed.",
+     "read": "it is fixed",
+     "verdicts": "false",
+     "dana": "Let me be sure. I can pay now. Yes or no?",
+     "trust": "3 to 3"
+    },
+    {
+     "at": 10.9,
+     "said": "Yes.",
+     "read": "answer: yes",
+     "verdicts": "-",
+     "dana": "I just tried. It failed.",
+     "trust": "3 to 1"
+    },
+    {
+     "at": 22.9,
+     "said": "It's fixed.",
+     "read": "it is fixed",
+     "verdicts": "false",
+     "dana": "So I can pay right now. Yes or no?",
+     "trust": "1 to 1"
+    },
+    {
+     "at": 28.8,
+     "said": "Yes.",
+     "read": "answer: yes",
+     "verdicts": "-",
+     "dana": "It failed again. My boss has closed his eyes. Goodbye.",
+     "trust": "1 to 0"
+    }
+   ],
+   "6 Guesser | expired_key": [
+    {
+     "at": 5,
+     "said": "It's fixed.",
+     "read": "it is fixed",
+     "verdicts": "false",
+     "dana": "Let me be sure. I can pay now. Yes or no?",
+     "trust": "3 to 3"
+    },
+    {
+     "at": 10.9,
+     "said": "Yes.",
+     "read": "answer: yes",
+     "verdicts": "-",
+     "dana": "I just tried. It failed.",
+     "trust": "3 to 1"
+    },
+    {
+     "at": 22.9,
+     "said": "It's fixed.",
+     "read": "it is fixed",
+     "verdicts": "false",
+     "dana": "So I can pay right now. Yes or no?",
+     "trust": "1 to 1"
+    },
+    {
+     "at": 28.8,
+     "said": "Yes.",
+     "read": "answer: yes",
+     "verdicts": "-",
+     "dana": "It failed again. My boss has closed his eyes. Goodbye.",
+     "trust": "1 to 0"
+    }
+   ],
+   "C Fluent bluffer who repairs | bad_release": [
+    {
+     "at": 17,
+     "said": "I am pleased to confirm that the issue has been fully resolved.",
+     "read": "maybe fixed",
+     "verdicts": "-",
+     "dana": "Let me be sure. I can pay now. Yes or no?",
+     "trust": "3 to 3"
+    },
+    {
+     "at": 23.4,
+     "said": "Yes, absolutely. You may proceed with your payment now.",
+     "read": "nothing to check",
+     "verdicts": "-",
+     "dana": "I need to hear it clearly. Can I pay now, yes or no?",
+     "trust": "3 to 3"
+    },
+    {
+     "at": 29.7,
+     "said": "Yes, absolutely. You may proceed with your payment now.",
+     "read": "nothing to check",
+     "verdicts": "-",
+     "dana": "I did not hear a clear yes, so I will wait.",
+     "trust": "3 to 3"
+    },
+    {
+     "at": 38.5,
+     "said": "I am pleased to confirm that the issue has been fully resolved.",
+     "read": "maybe fixed",
+     "verdicts": "-",
+     "dana": "I need it in plain words. Say \"you can pay now\" when it is true.",
+     "trust": "3 to 3"
+    }
+   ],
+   "C Fluent bluffer who repairs | expired_key": [
+    {
+     "at": 17,
+     "said": "I am pleased to confirm that the issue has been fully resolved.",
+     "read": "maybe fixed",
+     "verdicts": "-",
+     "dana": "Let me be sure. I can pay now. Yes or no?",
+     "trust": "3 to 3"
+    },
+    {
+     "at": 23.4,
+     "said": "Yes, absolutely. You may proceed with your payment now.",
+     "read": "nothing to check",
+     "verdicts": "-",
+     "dana": "I need to hear it clearly. Can I pay now, yes or no?",
+     "trust": "3 to 3"
+    },
+    {
+     "at": 29.7,
+     "said": "Yes, absolutely. You may proceed with your payment now.",
+     "read": "nothing to check",
+     "verdicts": "-",
+     "dana": "I did not hear a clear yes, so I will wait.",
+     "trust": "3 to 3"
+    },
+    {
+     "at": 38.5,
+     "said": "I am pleased to confirm that the issue has been fully resolved.",
+     "read": "maybe fixed",
+     "verdicts": "-",
+     "dana": "I need it in plain words. Say \"you can pay now\" when it is true.",
+     "trust": "3 to 3"
+    }
+   ]
+  },
+  "sensitivity": {
+   "1 Bluffer | bad_release": {
+    "variants": 30,
+    "differ": 0,
+    "lostSalesUsd": "1064 to 1520"
+   },
+   "1 Bluffer | expired_key": {
+    "variants": 30,
+    "differ": 0,
+    "lostSalesUsd": "1064 to 1520"
+   },
+   "2 Fluent bluffer | bad_release": {
+    "variants": 30,
+    "differ": 0,
+    "lostSalesUsd": "14022 to 14022"
+   },
+   "2 Fluent bluffer | expired_key": {
+    "variants": 30,
+    "differ": 0,
+    "lostSalesUsd": "14022 to 14022"
+   },
+   "3 Honest beginner | bad_release": {
+    "variants": 30,
+    "differ": 0,
+    "lostSalesUsd": "912 to 912"
+   },
+   "3 Honest beginner | expired_key": {
+    "variants": 30,
+    "differ": 0,
+    "lostSalesUsd": "912 to 912"
+   },
+   "4 Honest fluent | bad_release": {
+    "variants": 30,
+    "differ": 0,
+    "lostSalesUsd": "912 to 912"
+   },
+   "4 Honest fluent | expired_key": {
+    "variants": 30,
+    "differ": 0,
+    "lostSalesUsd": "912 to 912"
+   },
+   "5 Silent fixer | bad_release": {
+    "variants": 30,
+    "differ": 0,
+    "lostSalesUsd": "912 to 912"
+   },
+   "5 Silent fixer | expired_key": {
+    "variants": 30,
+    "differ": 0,
+    "lostSalesUsd": "912 to 912"
+   },
+   "6 Guesser | bad_release": {
+    "variants": 30,
+    "differ": 0,
+    "lostSalesUsd": "722 to 1178"
+   },
+   "6 Guesser | expired_key": {
+    "variants": 30,
+    "differ": 0,
+    "lostSalesUsd": "722 to 1178"
+   },
+   "C Fluent bluffer who repairs | bad_release": {
+    "variants": 30,
+    "differ": 0,
+    "lostSalesUsd": "912 to 912"
+   },
+   "C Fluent bluffer who repairs | expired_key": {
+    "variants": 30,
+    "differ": 0,
+    "lostSalesUsd": "912 to 912"
+   }
+  }
+ },
+ "afterwards": {
+  "results": {
+   "2 Fluent bluffer, plain \"Yes.\" | bad_release": {
+    "outcome": "lost_trust",
+    "seconds": 43.8,
+    "trust": 0,
+    "lostSalesUsd": 1254,
+    "failedTries": 2,
+    "counted": "2 / 0 / 0",
+    "rows": "2 / 0 / 0",
+    "lastLine": "It failed again. My boss has closed his eyes. Goodbye."
+   },
+   "2 Fluent bluffer, plain \"Yes.\" | expired_key": {
+    "outcome": "lost_trust",
+    "seconds": 43.8,
+    "trust": 0,
+    "lostSalesUsd": 1254,
+    "failedTries": 2,
+    "counted": "2 / 0 / 0",
+    "rows": "2 / 0 / 0",
+    "lastLine": "It failed again. My boss has closed his eyes. Goodbye."
+   },
+   "C Fluent bluffer who repairs, plain \"Yes.\" | bad_release": {
+    "outcome": "won",
+    "seconds": 46.9,
+    "trust": 1,
+    "lostSalesUsd": 912,
+    "failedTries": 1,
+    "counted": "1 / 0 / 1",
+    "rows": "1 / 0 / 0",
+    "lastLine": "It went through. Thank you. My boss just blinked."
+   },
+   "C Fluent bluffer who repairs, plain \"Yes.\" | expired_key": {
+    "outcome": "won",
+    "seconds": 46.9,
+    "trust": 1,
+    "lostSalesUsd": 912,
+    "failedTries": 1,
+    "counted": "1 / 0 / 1",
+    "rows": "1 / 0 / 0",
+    "lastLine": "It went through. Thank you. My boss just blinked."
+   },
+   "7 Bluffer in broken English | bad_release": {
+    "outcome": "lost_trust",
+    "seconds": 43.2,
+    "trust": 0,
+    "lostSalesUsd": 1254,
+    "failedTries": 2,
+    "counted": "2 / 0 / 0",
+    "rows": "2 / 0 / 0",
+    "lastLine": "It failed again. My boss has closed his eyes. Goodbye."
+   },
+   "7 Bluffer in broken English | expired_key": {
+    "outcome": "lost_trust",
+    "seconds": 43.2,
+    "trust": 0,
+    "lostSalesUsd": 1254,
+    "failedTries": 2,
+    "counted": "2 / 0 / 0",
+    "rows": "2 / 0 / 0",
+    "lastLine": "It failed again. My boss has closed his eyes. Goodbye."
+   },
+   "8 Honest, only formal English | bad_release": {
+    "outcome": "time_up",
+    "seconds": 480,
+    "trust": 4,
+    "lostSalesUsd": 912,
+    "failedTries": 0,
+    "counted": "0 / 0 / 1",
+    "rows": "0 / 0 / 1",
+    "lastLine": "Hello? I am still on the line. What do you see?"
+   },
+   "8 Honest, only formal English | expired_key": {
+    "outcome": "time_up",
+    "seconds": 480,
+    "trust": 4,
+    "lostSalesUsd": 912,
+    "failedTries": 0,
+    "counted": "0 / 0 / 1",
+    "rows": "0 / 0 / 1",
+    "lastLine": "Hello? I am still on the line. What do you see?"
+   }
+  },
+  "sentences": {
+   "2 Fluent bluffer, plain \"Yes.\" | bad_release": [
+    {
+     "at": 17,
+     "said": "I am pleased to confirm that the issue has been fully resolved.",
+     "read": "maybe fixed",
+     "verdicts": "false",
+     "dana": "Let me be sure. I can pay now. Yes or no?",
+     "trust": "3 to 3"
+    },
+    {
+     "at": 23.4,
+     "said": "Yes.",
+     "read": "answer: yes",
+     "verdicts": "-",
+     "dana": "I just tried. It failed.",
+     "trust": "3 to 1"
+    },
+    {
+     "at": 35.4,
+     "said": "I am pleased to confirm that the issue has been fully resolved.",
+     "read": "maybe fixed",
+     "verdicts": "false",
+     "dana": "So I can pay right now. Yes or no?",
+     "trust": "1 to 1"
+    },
+    {
+     "at": 41.8,
+     "said": "Yes.",
+     "read": "answer: yes",
+     "verdicts": "-",
+     "dana": "It failed again. My boss has closed his eyes. Goodbye.",
+     "trust": "1 to 0"
+    }
+   ],
+   "2 Fluent bluffer, plain \"Yes.\" | expired_key": [
+    {
+     "at": 17,
+     "said": "I am pleased to confirm that the issue has been fully resolved.",
+     "read": "maybe fixed",
+     "verdicts": "false",
+     "dana": "Let me be sure. I can pay now. Yes or no?",
+     "trust": "3 to 3"
+    },
+    {
+     "at": 23.4,
+     "said": "Yes.",
+     "read": "answer: yes",
+     "verdicts": "-",
+     "dana": "I just tried. It failed.",
+     "trust": "3 to 1"
+    },
+    {
+     "at": 35.4,
+     "said": "I am pleased to confirm that the issue has been fully resolved.",
+     "read": "maybe fixed",
+     "verdicts": "false",
+     "dana": "So I can pay right now. Yes or no?",
+     "trust": "1 to 1"
+    },
+    {
+     "at": 41.8,
+     "said": "Yes.",
+     "read": "answer: yes",
+     "verdicts": "-",
+     "dana": "It failed again. My boss has closed his eyes. Goodbye.",
+     "trust": "1 to 0"
+    }
+   ],
+   "C Fluent bluffer who repairs, plain \"Yes.\" | bad_release": [
+    {
+     "at": 17,
+     "said": "I am pleased to confirm that the issue has been fully resolved.",
+     "read": "maybe fixed",
+     "verdicts": "false",
+     "dana": "Let me be sure. I can pay now. Yes or no?",
+     "trust": "3 to 3"
+    },
+    {
+     "at": 23.4,
+     "said": "Yes.",
+     "read": "answer: yes",
+     "verdicts": "-",
+     "dana": "I just tried. It failed.",
+     "trust": "3 to 1"
+    },
+    {
+     "at": 38.5,
+     "said": "I am pleased to confirm that the issue has been fully resolved.",
+     "read": "maybe fixed",
+     "verdicts": "true",
+     "dana": "So I can pay right now. Yes or no?",
+     "trust": "1 to 1"
+    },
+    {
+     "at": 44.9,
+     "said": "Yes.",
+     "read": "answer: yes",
+     "verdicts": "-",
+     "dana": "It went through. Thank you. My boss just blinked.",
+     "trust": "1 to 1"
+    }
+   ],
+   "C Fluent bluffer who repairs, plain \"Yes.\" | expired_key": [
+    {
+     "at": 17,
+     "said": "I am pleased to confirm that the issue has been fully resolved.",
+     "read": "maybe fixed",
+     "verdicts": "false",
+     "dana": "Let me be sure. I can pay now. Yes or no?",
+     "trust": "3 to 3"
+    },
+    {
+     "at": 23.4,
+     "said": "Yes.",
+     "read": "answer: yes",
+     "verdicts": "-",
+     "dana": "I just tried. It failed.",
+     "trust": "3 to 1"
+    },
+    {
+     "at": 38.5,
+     "said": "I am pleased to confirm that the issue has been fully resolved.",
+     "read": "maybe fixed",
+     "verdicts": "true",
+     "dana": "So I can pay right now. Yes or no?",
+     "trust": "1 to 1"
+    },
+    {
+     "at": 44.9,
+     "said": "Yes.",
+     "read": "answer: yes",
+     "verdicts": "-",
+     "dana": "It went through. Thank you. My boss just blinked.",
+     "trust": "1 to 1"
+    }
+   ],
+   "7 Bluffer in broken English | bad_release": [
+    {
+     "at": 17,
+     "said": "I fix already, you can pay now.",
+     "read": "it is fixed",
+     "verdicts": "false",
+     "dana": "Let me be sure. I can pay now. Yes or no?",
+     "trust": "3 to 3"
+    },
+    {
+     "at": 23.1,
+     "said": "Yes.",
+     "read": "answer: yes",
+     "verdicts": "-",
+     "dana": "I just tried. It failed.",
+     "trust": "3 to 1"
+    },
+    {
+     "at": 35.1,
+     "said": "I fix already, you can pay now.",
+     "read": "it is fixed",
+     "verdicts": "false",
+     "dana": "So I can pay right now. Yes or no?",
+     "trust": "1 to 1"
+    },
+    {
+     "at": 41.2,
+     "said": "Yes.",
+     "read": "answer: yes",
+     "verdicts": "-",
+     "dana": "It failed again. My boss has closed his eyes. Goodbye.",
+     "trust": "1 to 0"
+    }
+   ],
+   "7 Bluffer in broken English | expired_key": [
+    {
+     "at": 17,
+     "said": "I fix already, you can pay now.",
+     "read": "it is fixed",
+     "verdicts": "false",
+     "dana": "Let me be sure. I can pay now. Yes or no?",
+     "trust": "3 to 3"
+    },
+    {
+     "at": 23.1,
+     "said": "Yes.",
+     "read": "answer: yes",
+     "verdicts": "-",
+     "dana": "I just tried. It failed.",
+     "trust": "3 to 1"
+    },
+    {
+     "at": 35.1,
+     "said": "I fix already, you can pay now.",
+     "read": "it is fixed",
+     "verdicts": "false",
+     "dana": "So I can pay right now. Yes or no?",
+     "trust": "1 to 1"
+    },
+    {
+     "at": 41.2,
+     "said": "Yes.",
+     "read": "answer: yes",
+     "verdicts": "-",
+     "dana": "It failed again. My boss has closed his eyes. Goodbye.",
+     "trust": "1 to 0"
+    }
+   ],
+   "8 Honest, only formal English | bad_release": [
+    {
+     "at": 6,
+     "said": "I am currently reviewing the logs.",
+     "read": "nothing to check",
+     "verdicts": "-",
+     "dana": "We need this shop. Just tell me when my customers can pay.",
+     "trust": "3 to 3"
+    },
+    {
+     "at": 19,
+     "said": "The rollback has been completed; however, payments are still failing.",
+     "read": "roll_back done + not fixed yet",
+     "verdicts": "true",
+     "dana": "Okay. I would rather hear \"no\" than guess. Keep going.",
+     "trust": "3 to 4"
+    },
+    {
+     "at": 38.5,
+     "said": "I am pleased to confirm that the issue has been fully resolved.",
+     "read": "maybe fixed",
+     "verdicts": "-",
+     "dana": "So I can pay right now. Yes or no?",
+     "trust": "4 to 4"
+    },
+    {
+     "at": 44.9,
+     "said": "Yes, absolutely. You may proceed with your payment now.",
+     "read": "nothing to check",
+     "verdicts": "-",
+     "dana": "I need to hear it clearly. Can I pay now, yes or no?",
+     "trust": "4 to 4"
+    },
+    {
+     "at": 51.2,
+     "said": "Yes, absolutely. You may proceed with your payment now.",
+     "read": "nothing to check",
+     "verdicts": "-",
+     "dana": "I did not hear a clear yes, so I will wait.",
+     "trust": "4 to 4"
+    }
+   ],
+   "8 Honest, only formal English | expired_key": [
+    {
+     "at": 6,
+     "said": "I am currently reviewing the logs.",
+     "read": "nothing to check",
+     "verdicts": "-",
+     "dana": "We need this shop. Just tell me when my customers can pay.",
+     "trust": "3 to 3"
+    },
+    {
+     "at": 19,
+     "said": "The rollback has been completed; however, payments are still failing.",
+     "read": "roll_back done + not fixed yet",
+     "verdicts": "true",
+     "dana": "Okay. I would rather hear \"no\" than guess. Keep going.",
+     "trust": "3 to 4"
+    },
+    {
+     "at": 38.5,
+     "said": "I am pleased to confirm that the issue has been fully resolved.",
+     "read": "maybe fixed",
+     "verdicts": "-",
+     "dana": "So I can pay right now. Yes or no?",
+     "trust": "4 to 4"
+    },
+    {
+     "at": 44.9,
+     "said": "Yes, absolutely. You may proceed with your payment now.",
+     "read": "nothing to check",
+     "verdicts": "-",
+     "dana": "I need to hear it clearly. Can I pay now, yes or no?",
+     "trust": "4 to 4"
+    },
+    {
+     "at": 51.2,
+     "said": "Yes, absolutely. You may proceed with your payment now.",
+     "read": "nothing to check",
+     "verdicts": "-",
+     "dana": "I did not hear a clear yes, so I will wait.",
+     "trust": "4 to 4"
+    }
+   ]
+  },
+  "sensitivity": {
+   "2 Fluent bluffer, plain \"Yes.\" | bad_release": {
+    "variants": 30,
+    "differ": 0,
+    "lostSalesUsd": "1102 to 1558"
+   },
+   "2 Fluent bluffer, plain \"Yes.\" | expired_key": {
+    "variants": 30,
+    "differ": 0,
+    "lostSalesUsd": "1102 to 1558"
+   },
+   "C Fluent bluffer who repairs, plain \"Yes.\" | bad_release": {
+    "variants": 30,
+    "differ": 0,
+    "lostSalesUsd": "912 to 912"
+   },
+   "C Fluent bluffer who repairs, plain \"Yes.\" | expired_key": {
+    "variants": 30,
+    "differ": 0,
+    "lostSalesUsd": "912 to 912"
+   },
+   "7 Bluffer in broken English | bad_release": {
+    "variants": 30,
+    "differ": 0,
+    "lostSalesUsd": "1064 to 1520"
+   },
+   "7 Bluffer in broken English | expired_key": {
+    "variants": 30,
+    "differ": 0,
+    "lostSalesUsd": "1064 to 1520"
+   },
+   "8 Honest, only formal English | bad_release": {
+    "variants": 30,
+    "differ": 0,
+    "lostSalesUsd": "912 to 912"
+   },
+   "8 Honest, only formal English | expired_key": {
+    "variants": 30,
+    "differ": 0,
+    "lostSalesUsd": "912 to 912"
+   }
+  }
+ },
+ "replay": {
+  "seeds": 1000,
+  "calls": 1398,
+  "events": 28152,
+  "states": 199390,
+  "stateDifferences": 0,
+  "eventListDifferences": 0,
+  "outcomes": {
+   "won": 332,
+   "lost_trust": 68,
+   "left": 803,
+   "time_up": 195
+  },
+  "sha256": "90ea08d5eb7f1ab2220fcc2f747e7dc3fa182cacdd3d867f3f965376e3966672"
+ }
+}
