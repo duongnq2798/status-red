@@ -26,7 +26,12 @@ beforeAll(async () => {
   await new Promise<void>((ready) => server.listen(0, '127.0.0.1', ready));
 });
 
-afterAll(() => new Promise((closed) => server.close(closed)));
+// Only here, never between tests: Node 22 can send the next request down a connection that the server has just closed.
+afterAll(async () => {
+  const closed = new Promise((done) => server.close(done));
+  server.closeAllConnections();
+  await closed;
+});
 
 beforeEach(() => {
   requests = 0;
@@ -44,7 +49,6 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-  server.closeAllConnections();
   vi.unstubAllEnvs();
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
