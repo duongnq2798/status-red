@@ -26,7 +26,7 @@ d.box({ x: 458, y: 390, w: 238, h: 78, title: 'Start page', lines: ['made once, 
 d.box({ x: 714, y: 390, w: 238, h: 78, title: '/play and /api', lines: ['functions in Singapore'], code: ['app/play/page.tsx#await searchParams', 'app/api/voice/status/route.ts#force-dynamic'] });
 
 d.arrow([push.right(), [376, 355], [376, 189], source.left()]);
-d.arrow([source.right(), actions.left()], { label: 'every push', at: [692, 178], anchor: 'middle' });
+d.arrow([source.right(), actions.left()], { label: ['push', 'to main'], at: [692, 158], anchor: 'middle' });
 d.arrow([deploy.right(), [440, 441]]);
 d.candle(466, 303, COLOUR.keyEdge, { lit: false });
 d.text('Not linked: a push does not deploy. Somebody types the command.', 486, 297);

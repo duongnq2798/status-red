@@ -4,7 +4,7 @@ const d = new Diagram({
   height: 1204,
   title: 'One voice call, message by message',
   description:
-    'Start: the player’s browser gets the microphone, then asks the Next.js app for a call. The app holds a line and 8 minutes in Redis in one script, saves the call and the real fault, and starts Dana’s agent at Agora with a key for this call only. The browser gets the channel and two tokens, joins, and Dana says hello. Every sentence: the player speaks to Agora, and Agora sends the words as text to the app. The app locks the call in Redis, reads it, lets the game decide, stores all events in one write and unlocks. It sends Dana’s line to Agora in the form of a language model’s answer, and Agora speaks it. Meanwhile: tools add events to the call, and the browser asks for news every 0.7 seconds. The app reads the call from Redis and keeps the real fault secret until a tool can show it. The end: the app frees the line, gives back unused minutes, stops the agent, and sends the call with the real fault.',
+    'Start: the player’s browser gets the microphone, then asks the Next.js app for a call. The app reserves a line and 8 minutes in Redis in one step, saves the call and the real fault, and starts Dana’s agent at Agora with a key for this call only. The browser gets the channel, a token to join the sound and a token for our app, joins, and Dana says hello. Every sentence: the player speaks to Agora, and Agora sends the words as text to the app. The app locks the call in Redis, reads it, lets the game decide, stores all events in one write and unlocks. It sends Dana’s line to Agora in the form of a language model’s answer, and Agora speaks it. Meanwhile: tools add events to the call, and the browser asks for news every 0.7 seconds. The app reads the call from Redis and keeps the real fault secret until a tool can show it. The end: the app frees the line, gives back unused minutes, stops the agent, and sends the call with the real fault.',
 });
 
 const sound = COLOUR.rose;
@@ -47,12 +47,12 @@ function message(from, to, y, words, { colour, code } = {}) {
   });
 }
 
-d.box({ x: browser - 103, y: 153, w: 206, h: 58, title: 'Microphone first', lines: ['a refusal costs no minutes'], align: 'middle', code: `${HOOK}#so that a refused microphone costs no minutes` });
+d.box({ x: browser - 103, y: 153, w: 206, h: 58, title: 'Microphone first', lines: ['no minutes are used yet'], align: 'middle', code: `${HOOK}#createMicrophoneAudioTrack` });
 message(browser, app, 240, 'start a call', { code: ['app/api/voice/start/route.ts', `${HOOK}#post('start'`] });
-message(app, redis, 274, ['hold a line and 8 minutes,', 'in one script'], { code: ['lib/server/store.ts#const RESERVE', `${VOICE}#store.reserve(`] });
+message(app, redis, 274, ['reserve a line and', '8 minutes, in one step'], { code: ['lib/server/store.ts#const RESERVE', `${VOICE}#store.reserve(`] });
 message(app, redis, 306, 'save the call and its fault', { code: `${VOICE}#store.create(record)` });
 message(app, agora, 338, ['start Dana’s agent, with', 'a key for this call only'], { code: [`${VOICE}#createToken('llm', call.id`, 'lib/server/agent.ts#apiKey: input.llmToken'] });
-message(app, browser, 370, 'the channel and two tokens', { code: [`${VOICE}#rtcToken: generateRtcToken`, `${VOICE}#playerToken: createToken`] });
+message(app, browser, 370, 'the channel, a sound token, a player token', { code: [`${VOICE}#rtcToken: generateRtcToken`, `${VOICE}#playerToken: createToken`] });
 message(browser, agora, 402, 'join with the microphone', { colour: sound, code: [`${HOOK}#client.join(`, `${HOOK}#client.publish(`] });
 message(agora, browser, 434, 'Dana says hello', { colour: sound, code: 'lib/server/agent.ts#greetingMessage' });
 

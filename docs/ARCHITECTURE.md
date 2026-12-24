@@ -4,9 +4,7 @@ How Status Red is built, and why. For a developer or a technical judge with ten 
 
 ## The whole system
 
-![One call. You watch, type or talk. Dana calls because nobody can pay. You repair with four tools and tell her what you see. When you say “It’s fixed.” she asks yes or no. After a yes she tries to pay: you win, or it fails and her trust falls by 2. Every call ends in a debrief.](diagrams/user-flow.svg)
-
-Most of the design follows from one step here: Dana acts on what you say. So the game must know, for any second, whether your sentence was true.
+Most of the design follows from one step of the game: Dana acts on what you say. So the game must know, for any second, whether your sentence was true. ([One whole call as a picture](diagrams/user-flow.svg).)
 
 ![Where everything runs. The browser holds the screens, the engine for Watch and Type, and the Agora Web SDK. The Next.js app runs the same engine for Talk. Agora carries the sound and runs Dana’s agent, which asks the app for her next line. Redis keeps voice calls. Claude is optional.](diagrams/system-architecture.svg)
 
@@ -44,7 +42,7 @@ No tool checks these borders. Whoever adds an import has to keep them.
 
 **Agora may repeat or drop a request** ([`turns.ts`](../lib/server/turns.ts)). A repeated one gets the same line, without a second turn. A hosted function is not told that its request was dropped, so we look at the history Agora sends. If Dana never spoke her last reply, the new words continue the old sentence, and a marker in the log hides the half-heard version.
 
-**Two tokens.** One is for the browser, one for Agora. Each opens one call only, and neither works in place of the other ([API.md](API.md#two-kinds-of-token)).
+**Two tokens of our own.** One is for the browser, one for Agora. Each opens one call only, and neither works in place of the other ([API.md](API.md#two-kinds-of-token)).
 
 **The hidden fault.** The browser gets a stand-in until the player starts any tool except Roll back, or the call ends. A rollback looks the same with both faults, so it reveals nothing.
 
@@ -73,7 +71,7 @@ Because a push does not deploy, the public site can be older than `main`.
 ## What is protected, and how
 
 - **Keys** stay on the server. The browser gets tokens for its own call.
-- **Money.** A call lasts at most 8 minutes, and at most 3 run at once. Minutes are limited per day, and per address for callers without the code. The model gets at most 3,000 questions a day. If that count cannot be read, it is not asked.
+- **Money.** A call lasts at most 8 minutes, and at most 3 run at once. The third line is kept for somebody with the access code. Minutes are limited per day, and per address for callers without the code. The model gets at most 3,000 questions a day. If that count cannot be read, it is not asked.
 - **Other websites** cannot start calls or ask the model through their visitors. Requests that the browser marks as `cross-site` are refused.
 - **Input.** We stop reading a request at its size limit. Every field of a model’s label is checked before use ([`reading.ts`](../lib/claims/reading.ts)).
 - **Privacy.** Storage holds an address only as a keyed hash, for two days, and a voice call for about an hour. Our code never writes the player’s words to the server log.
@@ -84,4 +82,4 @@ Because a push does not deploy, the public site can be older than `main`.
 - In Talk, “the second you spoke” is the second our server starts on the sentence. That is a little after your voice, so a repair that finishes in between counts for you.
 - The limit on requests per address is counted in each server instance. Only the daily totals and the voice lines are shared.
 - Tests replace Agora, Claude and Redis by stand-ins, so they do not run the Redis scripts.
-- Agents start through Agora’s US gateway (`Area.US`). The pause before Dana answers and the cost of a call are not measured.
+- Agents start through Agora’s US gateway (`Area.US`). The whole pause before Dana answers is not measured. Our own part of it is in the server log when `VOICE_DEBUG=1` is set, but we have not collected these numbers yet. The cost of a call is an estimate from list prices.

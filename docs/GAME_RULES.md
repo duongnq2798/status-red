@@ -50,7 +50,7 @@ A claim is judged at the second it was said, not later.
 
 ## Confirmation
 
-Speech recognition mixes up "fix" and "fixed", so one hearing never costs the player anything.
+Speech recognition mixes up "fix" and "fixed", so Dana never pays after one hearing: she needs the claim and then a yes. The answer can be misheard too. In a voice call the player can take it back.
 
 1. A `resolved` claim, **or words that may mean it works** (`maybeFixed`, for example "orders go through normal now" or "can you try to pay?"): Dana asks a yes/no question, "So I can pay right now. Yes or no?". She asks **whether or not it is true**, so the question gives nothing away. When the words are unclear she asks instead of guessing: a needless question costs the player nothing, a missed "fixed" would spoil the game.
 2. "Yes", saying clearly that it is fixed, or "the test payment passed": Dana tries to pay (`client_tried_payment`). A `maybeFixed` turn confirmed this way now counts as a `resolved` claim, judged at the second it was said. If the confirming sentence is itself a clear "it's fixed", that sentence is the claim instead, and the unclear one is not judged.

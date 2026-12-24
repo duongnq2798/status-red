@@ -31,7 +31,7 @@ const claude = d.box({ x: 494, y: 222, w: 190, h: 78, title: 'Claude', lines: ['
 const claims = d.box({ x: 740, y: 150, w: 212, h: 150, title: 'Claims', lines: ['“it is fixed”', '“I did, I am doing this”', '“this is the cause”'], code: 'lib/engine/types.ts#export type Claim' });
 
 const act = d.box({ x: 30, y: 398, w: 170, h: 96, title: 'What you do', lines: ['you use one of', 'the four tools'], code: 'lib/engine/types.ts#export type ActionId' });
-const log = d.box({ x: 258, y: 424, w: 694, h: 62, title: 'One event log', lines: ['only added to, never edited'], code: 'lib/engine/types.ts#append-only list of events' });
+const log = d.box({ x: 258, y: 424, w: 694, h: 62, title: 'One event log', lines: ['only added to, never edited'], code: 'lib/engine/types.ts#export type CallEvent =' });
 const engine = d.box({ x: 258, y: 528, w: 382, h: 100, title: 'The game engine replays the log', lines: ['What was the system really doing', 'at the second you said it?', 'Same log, same answer, every time.'], kind: 'flame', code: ['lib/engine/simulate.ts#function judge', 'lib/engine/simulate.ts#function replay'] });
 const verdict = d.box({ x: 700, y: 528, w: 252, h: 100, title: 'Verdict', lines: ['', '', ''], kind: 'flame', code: 'lib/engine/types.ts#export type Verdict' });
 

@@ -43,7 +43,7 @@ A state is always shown by shape and word too: flame or smoke, tick or cross, "w
 
 ## Screens
 
-**Landing.** Headline "Don't say it's fixed until it is." Under it: "Repair a candle shop's checkout while the client is on the phone, in English. When you say it works, she tries to pay." The shelf, half lit and going out, is labelled "Each candle is one of the last 24 payments." Three ways in, each with its own shape: Watch a call (one minute, no microphone), Type, Talk. If voice is not set up, Talk says so and offers Type.
+**Landing.** Headline "Don't say it's fixed until it is." Under it: "English practice for IT students. Repair a candle shop's checkout while the client is on the phone. When you say it works, she tries to pay." The shelf, half lit and going out, is labelled "Each candle is one of the last 24 payments." Three ways in, each with its own shape: Watch a call (one minute, no microphone), Type, Talk. If voice is not set up, Talk says so and offers Type.
 
 **Call.** Wall with the last exchange in large words; shelf; counter. Beside the shelf, large: "0 of the last 24 payments went through". On the shelf edge, small flags travel left with their candle: "Rollback complete 0:36", "Worker restarted", "You: it's fixed". Failures keep coming after "Rollback complete"; that is the trap, shown and never explained. Counter: four tool keys with real depth, an icon, one plain line saying what each does without hinting at the fix, and a progress fill while running; the newest tool output is the largest; then failed payments, lost sales, five matches for trust; then the answer area. A Transcript button shows every line so far.
 

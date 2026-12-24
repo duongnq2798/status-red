@@ -20,7 +20,7 @@ const play = d.box({ x: 74, y: 398, w: 238, h: 96, title: 'lib/play', lines: ['r
 const api = d.box({ x: 688, y: 150, w: 238, h: 84, title: 'app/api', lines: ['answers the browser', 'and Agora’s agent'], code: ['app/api/ai/read/route.ts', 'app/api/voice/llm/chat/completions/route.ts'] });
 const server = d.box({ x: 688, y: 274, w: 238, h: 220, title: 'lib/server', lines: ['keeps the voice calls,', 'counts the minutes,', 'starts Dana’s agent'], code: ['lib/server/store.ts#createRedisStore', 'lib/server/store.ts#dailyMinutes', 'lib/server/agent.ts#new Agent'] });
 
-const turn = d.box({ x: 380, y: 590, w: 240, h: 84, title: 'lib/turn', lines: ['one sentence in,', 'new events out'], code: 'lib/turn.ts#One player sentence in' });
+const turn = d.box({ x: 380, y: 590, w: 240, h: 84, title: 'lib/turn', lines: ['one sentence in,', 'new events out'], code: 'lib/turn.ts#export async function takeTurn(' });
 const claims = d.box({ x: 380, y: 714, w: 240, h: 106, title: 'lib/claims', lines: ['rules read the sentence,', 'Claude helps if unsure'], code: ['lib/claims/rules.ts#readByRules', 'lib/claims/claude.ts'] });
 const engine = d.box({
   x: 30, y: 894, w: 940, h: 92, title: 'lib/engine', align: 'middle', kind: 'flame',

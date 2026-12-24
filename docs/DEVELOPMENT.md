@@ -6,7 +6,7 @@ Read [GAME_RULES.md](GAME_RULES.md) before you change how the game behaves, and 
 
 ## Start
 
-You need [Node.js](https://nodejs.org) 22 or newer, and Git. No account and no key.
+You need [Git](https://git-scm.com) and [Node.js](https://nodejs.org) 22.12 or newer (an even version: 22, 24 or 26). No account and no key.
 
 ```bash
 git clone https://github.com/duongnq2798/status-red.git
@@ -16,6 +16,8 @@ npm run dev
 ```
 
 Open http://localhost:3000. The page reloads when you save a file.
+
+On Windows, PowerShell may say that `npm.ps1` cannot be loaded. Then type `npm.cmd` instead of `npm` and `npx.cmd` instead of `npx`, or use Git Bash.
 
 The two fonts come from Google while the game is built, so the first start and the first build need the internet.
 
@@ -37,13 +39,13 @@ Measured on 24 December 2026 on one Windows 11 computer with Node 26. Yours will
 | `npm ci` | The same, exactly as in `package-lock.json`. GitHub uses this one | 23 s |
 | `npm run dev` | Development server | ready after 1 s |
 | `npm run typecheck` | Checks the types | 6 s |
-| `npm test` | All 1,297 tests | 11 s |
+| `npm test` | All tests | 11 s |
 | `npx vitest run tests/play` | One folder of tests | 4 to 10 s |
 | `npx vitest run -t "confirmation"` | Only tests with that word in their name | |
 | `npm run build` | Production build. It checks the types too | 10 s |
 | `npm start` | Runs the production build | ready at once |
 
-To use another port, set `PORT`. In Bash: `PORT=4000 npm start`. In PowerShell: `$env:PORT=4000; npm start`.
+To use another port, set `PORT`. In Bash: `PORT=4000 npm start`. In PowerShell: `$env:PORT=4000; npm.cmd start`. There the port stays set until you close the window.
 
 Vitest first prints a yellow note about `configLoader`. It is harmless.
 
@@ -51,16 +53,7 @@ Vitest first prints a yellow note about `configLoader`. It is harmless.
 
 Watch and Type need none. To add some, copy `.env.example` to `.env.local` and restart the server. Git ignores `.env.local`. Never commit a key.
 
-| Variable | What it is for |
-|---|---|
-| `ANTHROPIC_API_KEY` | Optional. Claude labels sentences that the rules are unsure about, and answers small talk |
-| `AGORA_APP_ID`, `AGORA_APP_CERTIFICATE`, `PUBLIC_BASE_URL`, `CALL_SIGNING_SECRET` | Talk needs all four |
-| `VOICE_ACCESS_CODE` or `VOICE_OPEN` | Who may start a voice call. Talk needs one of them |
-| `VOICE_DAILY_MINUTES`, `VOICE_OPEN_MINUTES` | How many voice minutes a day |
-| `KV_REST_API_URL`, `KV_REST_API_TOKEN` | Shared storage. Needed on Vercel, empty on one local server |
-| `VOICE_DEBUG` | Logs the shape of Agora's requests, never the words |
-
-[VOICE_SETUP.md](VOICE_SETUP.md) explains the voice settings one by one. Talk does not work on plain `localhost`, because Agora's servers must be able to call the app. You can change almost everything without it: Type uses the same reader, the same rules and the same Dana, and the voice tests need no keys.
+The comments in `.env.example` say what each setting does, and [VOICE_SETUP.md](VOICE_SETUP.md) explains the ones for Talk one by one. Talk does not work on plain `localhost`, because Agora's servers must be able to call the app. You can change almost everything without it: Type uses the same reader, the same rules and the same Dana, and the voice tests need no keys.
 
 ## Where things are
 
@@ -117,7 +110,7 @@ All her lines are in `lib/engine/lines.ts`. When she says which one is decided i
 - One or two short sentences in simple English, without idioms.
 - Most groups have three lines, so that she does not repeat herself. Keep it that way.
 
-Run `npx vitest run tests/engine`, then `npm test`.
+Run `npx vitest run tests/engine`, then `npm test`. The diagram `user-flow` quotes four of her lines, so [build the diagrams](#the-diagrams) too.
 
 Other places where she speaks: the watched call is written in `lib/engine/walkthrough.ts`, and what the model is told about her is `CHAT_SYSTEM` in `lib/claims/claude.ts`. Her voice is chosen in `lib/server/agent.ts` for Talk and in `lib/play/speech.ts` for Watch and Type.
 
@@ -138,13 +131,25 @@ These it does not find:
 
 The route `/api/voice/act` accepts the new name by itself. Then write tests for its effect in `tests/engine/system.test.ts`, and run all tests.
 
+### A rule of the game
+
+| Rule | Where |
+|---|---|
+| When a claim is true, unproven or false | `judge` in `lib/engine/simulate.ts` |
+| What costs trust and what earns it | `replay` in the same file. A failed payment is `trust - 2`. `credit` gives a point for a useful update, and `honestTurn` marks the one for the first honest bad news |
+| When Dana asks, tries to pay, or takes your words as a no | `respond` in `lib/engine/dialogue.ts` |
+| When her boss comes in | The constants above `bossLine` in the same file |
+| Which moments the debrief shows | `lib/engine/debrief.ts` |
+
+Change [GAME_RULES.md](GAME_RULES.md) first, then the code, then run `npx vitest run tests/engine`. The diagrams `user-flow` and `data-flow` show the 2 as well.
+
 ### Limits
 
 | Limit | Now | Where | Tests |
 |---|---|---|---|
 | Trust at the start and at most, taking back a sentence, waiting times, length of each tool | 3 and 5, twice, see the file | `lib/engine/constants.ts` | `tests/engine` |
 | Length of a call | 8 minutes | `TIME_LIMIT_MS` in `lib/engine/constants.ts` | All |
-| Voice calls at once, voice minutes for one address | 3, and 24 a day | `lib/server/voice.ts` | `tests/voice/server.test.ts` |
+| Voice calls at once, voice minutes for one address | 3 with the access code, 2 without it. 24 a day without it | `MAX_LIVE_CALLS` and `CALLER_MINUTES` in `lib/server/voice.ts` | `tests/voice/server.test.ts` |
 | Voice minutes a day | 120 if not set | `VOICE_DAILY_MINUTES`, read in `lib/server/config.ts` | `tests/voice/server.test.ts` |
 | Tries to start a voice call | 8 in 10 minutes | `app/api/voice/start/route.ts` | `tests/voice/server.test.ts` |
 | Requests for model help, and their size | 30 a minute, 20,000 bytes | `app/api/ai/input.ts` | `tests/claims/ai.test.ts` |
@@ -157,7 +162,7 @@ After a change of a limit, search the documents for the old number.
 
 ## Tests
 
-1,297 tests in 31 files. They need no key and no connection to the internet: Agora, Claude and Redis are replaced by stand-ins. They are not a test of a real voice call.
+1,297 tests in 31 files on 24 December 2026. They need no key and no connection to the internet: Agora, Claude and Redis are replaced by stand-ins. They are not a test of a real voice call.
 
 | Folder | Files | Tests | What they check |
 |---|---:|---:|---|
@@ -192,7 +197,7 @@ Each picture has one file in `docs/diagrams/source/drawings`. The colours, boxes
 The build refuses a drawing, says why and stops with an error, if
 
 - the words do not fit into their box, are smaller than 15, are hard to read on their ground, or use a letter that the font does not have;
-- two things overlap, or something leaves the page;
+- two boxes, words or groups overlap, or something leaves the page;
 - an arrow is slanted, runs through a box or through words, or meets another arrow;
 - a box stands for code that is not there. A box can name a file, or a file and words that must be in it:
 
@@ -201,12 +206,14 @@ system-architecture: Where everything runs
   "Game engine" stands for lib/turns.ts, which does not exist
 ```
 
-So if you move or rename code, build the diagrams as well. Look at the result too: a picture that passes can still be unclear.
+The drawings quote more than file names: some of Dana's lines, limits, names of functions. So build the diagrams after every change in `app`, `components` or `lib`, and commit the `.svg` files that changed.
+
+Two things are not checked. Shapes drawn by hand with `d.front.push` or `d.back.push`, and the candles: look at them. And the words for people who cannot see a picture, in `description` in its drawing and in `![...]` in README.md and ARCHITECTURE.md: change them together with the picture. A picture that passes can still be unclear, so look at it before you commit.
 
 ## How a change gets in
 
 1. Make a branch. Keep one change in one branch.
-2. Run `npm run typecheck` and `npm test`. If you changed a diagram, or moved code that one names, build the diagrams and commit the `.svg` files too.
+2. Run `npm run typecheck` and `npm test`, then build the diagrams. They quote our code, so a changed sentence can stop them although all tests pass. If an `.svg` file changed, commit it too.
 3. If you changed a rule, a route or a setting, change its document in the same branch.
 4. Open a pull request. Say what was wrong and how you checked that it is right now. For something that can be seen, add a screenshot.
 

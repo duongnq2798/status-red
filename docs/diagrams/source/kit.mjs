@@ -24,7 +24,6 @@ export const COLOUR = {
   flame: '#FFE07A',
   flameEdge: '#D9A93B',
   rose: '#FFB3BF',
-  roseEdge: '#E07F92',
   red: '#B00F2E',
   sky: '#7CCBEA',
   leaf: '#A9CF5E',
@@ -92,9 +91,14 @@ export class Diagram {
     return FONTS[font].getAdvanceWidth(text, size, { kerning: true });
   }
 
+  /** The colour of the group at this place. */
+  groundAt(x, y) {
+    return this.zones.findLast((z) => inside({ x, y: y - 12, w: 1, h: 12 }, z))?.ground ?? COLOUR.petrol;
+  }
+
   /** `y` is the baseline. `on` is the colour behind the letters. */
   text(text, x, y, options = {}) {
-    const { font = 'regular', size = SMALLEST_TEXT, fill = COLOUR.counter, on = COLOUR.petrol, anchor = 'start', owner } = options;
+    const { font = 'regular', size = SMALLEST_TEXT, fill = COLOUR.counter, on = this.groundAt(x, y), anchor = 'start', owner } = options;
     const face = FONTS[font];
     const width = this.measure(text, { font, size });
     const left = anchor === 'middle' ? x - width / 2 : anchor === 'end' ? x - width : x;
@@ -144,11 +148,11 @@ export class Diagram {
 
   /**
    * A key like the four tools of the game. `code` names what it stands for: a path, or `path#words`
-   * that must be in that file. `kind`: `key`, `flame` (what decides) or `outside` (not our code).
+   * that must be in that file. Name code, not a comment. `kind`: `key`, `flame` (what decides) or `outside` (not our code).
    */
   box({ x, y, w, h, title, lines = [], kind = 'key', code = [], size = 18, align = 'start' }) {
     const box = { x, y, w, h, title };
-    const [face, edge] = { key: [COLOUR.counter, COLOUR.keyEdge], flame: [COLOUR.flame, COLOUR.flameEdge], rose: [COLOUR.rose, COLOUR.roseEdge], outside: [COLOUR.key, COLOUR.key] }[kind];
+    const [face, edge] = { key: [COLOUR.counter, COLOUR.keyEdge], flame: [COLOUR.flame, COLOUR.flameEdge], outside: [COLOUR.key, COLOUR.key] }[kind];
     if (kind !== 'outside') this.back.push(`<rect x="${x}" y="${y + 5}" width="${w}" height="${h}" rx="10" fill="${edge}"/>`);
     this.back.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="${face}"/>`);
     const titles = [title].flat();
@@ -210,15 +214,14 @@ export class Diagram {
     const arrow = { points, label };
     this.arrows.push(arrow);
     if (label) this.label(label, at, { colour, anchor });
-    for (const reference of [code].flat()) this.checkCode([label].flat().join(' '), reference);
+    for (const reference of [code].flat()) this.checkCode([label].flat().join(' ') || `the arrow at ${points[0]}`, reference);
     return arrow;
   }
 
   /** Words beside an arrow. `at` is the baseline of the first line. */
   label(lines, [x, y], { colour = COLOUR.counter, anchor = 'start' } = {}) {
     [lines].flat().forEach((line, i) => {
-      const around = this.zones.findLast((z) => inside({ x, y: y - 12, w: 1, h: 12 }, z));
-      const ground = around?.ground ?? COLOUR.petrol;
+      const ground = this.groundAt(x, y);
       const width = this.measure(line, { font: 'medium' });
       const left = anchor === 'middle' ? x - width / 2 : anchor === 'end' ? x - width : x;
       const baseline = y + i * SMALLEST_TEXT * LINE;
@@ -251,6 +254,9 @@ export class Diagram {
     const say = (problem) => this.problems.push(problem);
     const name = ({ title, text }) => `"${[title ?? text].flat().join(' ')}"`;
     for (const thing of [...this.zones, ...this.boxes, ...this.texts]) if (!inside(thing, page)) say(`${name(thing)} leaves the page`);
+    this.zones.forEach((a, i) => {
+      for (const b of this.zones.slice(i + 1)) if (overlap(a, b) && !inside(a, b) && !inside(b, a)) say(`${name(b)} sticks out of ${name(a)}`);
+    });
     this.boxes.forEach((a, i) => {
       for (const b of this.boxes.slice(i + 1)) if (overlap(a, b, 10)) say(`${name(a)} is too close to ${name(b)}`);
       for (const z of this.zones) if (overlap(a, z) && !inside(a, z)) say(`${name(a)} sticks out of ${name(z)}`);
@@ -259,10 +265,11 @@ export class Diagram {
       for (const b of this.texts.slice(i + 1)) if (overlap(a, b)) say(`${name(a)} covers ${name(b)}`);
       for (const b of this.boxes) if (a.owner !== b && overlap(a, b, 3)) say(`${name(a)} touches the box ${name(b)}`);
       for (const z of this.zones) if (overlap(a, z, 2) && !inside(a, z)) say(`${name(a)} lies on the edge of ${name(z)}`);
-      for (const { points } of this.arrows) if (segments(points).some((s) => overlap(a, s, 3))) say(`an arrow runs through ${name(a)}`);
+      for (const { points, label } of this.arrows) if (segments(points).some((s) => overlap(a, s, 3))) say(`the arrow ${label ? name({ text: label }) : `from ${points[0]}`} runs through ${name(a)}`);
     });
     this.arrows.forEach(({ points, label }, i) => {
       const own = `the arrow ${label ? name({ text: label }) : `from ${points[0]}`}`;
+      if (!segments(points).every((s) => inside(s, page))) say(`${own} leaves the page`);
       for (const b of this.boxes) {
         const core = { x: b.x + 1, y: b.y + 1, w: b.w - 2, h: b.h - 2 };
         if (segments(points).some((s) => overlap(core, s))) say(`${own} runs through ${name(b)}`);
@@ -275,7 +282,7 @@ export class Diagram {
 
   finish() {
     this.check();
-    if (this.problems.length) throw new Error(`${this.title}\n  ${this.problems.join('\n  ')}`);
+    if (this.problems.length) throw Object.assign(new Error(`${this.title}\n  ${this.problems.join('\n  ')}`), { name: 'Refused' });
     const { width, height } = this;
     const glyphs = [...this.glyphs].map(([id, path]) => `<path id="${id}" d="${path}"/>`).join('');
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" role="img" aria-labelledby="title description">

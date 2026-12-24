@@ -24,7 +24,7 @@ const model = d.box({ x: 48, y: 564, w: 156, h: 96, title: 'Model gate', lines: 
 const same = d.box({ x: 248, y: 416, w: 156, h: 244, title: 'Game engine', lines: ['runs Talk here,', 'so the real fault', 'stays secret'], kind: 'flame', code: ['lib/server/turns.ts#takeTurn', 'lib/turn.ts', 'lib/server/voice.ts#function hideCause'] });
 d.panel({ x: 440, y: 402, w: 196, h: 270, title: 'Voice calls' });
 const routes = d.box({ x: 452, y: 440, w: 172, h: 98, title: '/api/voice', lines: ['start, press a tool,', 'take back, hang up'], code: ['app/api/voice/start/route.ts', 'app/api/voice/act/route.ts', 'app/api/voice/withdraw/route.ts', 'app/api/voice/end/route.ts'] });
-const llm = d.box({ x: 452, y: 558, w: 172, h: 98, title: '/api/voice/llm', lines: ['stands in for the', 'language model'], code: 'app/api/voice/llm/chat/completions/route.ts' });
+const llm = d.box({ x: 452, y: 558, w: 172, h: 98, title: '/api/voice/llm', lines: ['answers in place of', 'a language model'], code: 'app/api/voice/llm/chat/completions/route.ts' });
 
 const channel = d.box({ x: 784, y: 150, w: 170, h: 104, title: 'Voice channel', lines: ['you and Dana', 'meet here'], kind: 'outside' });
 const agent = d.box({ x: 784, y: 434, w: 170, h: 222, title: 'Dana’s agent', lines: ['Deepgram turns', 'speech into text,', 'MiniMax turns text', 'into speech'], kind: 'outside', code: ['lib/server/agent.ts#DeepgramSTT', 'lib/server/agent.ts#MiniMaxTTS'] });
