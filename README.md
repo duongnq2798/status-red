@@ -17,7 +17,7 @@ Code checks every claim you make against what the system really shows.
 
 No account and no microphone needed. Or see the [demo video (2:08)](https://youtu.be/ttrn2a1ttI4) and the [pitch deck](docs/pitch-deck.pdf).
 
-<a href="https://status-red-one.vercel.app"><img src="docs/images/its-fixed.gif" alt="Ten seconds of a typed call. The player writes “It’s fixed.” Dana asks “You mean I can pay this second. Yes or no?” After yes, a match lights her candle, then the wall turns red: “I just tried. It failed.” Her trust falls from 3 to 1 of 5." width="880"></a>
+<a href="https://status-red-one.vercel.app"><img src="docs/images/its-fixed.gif" alt="A typed call. The player has said “It’s fixed.” Dana asks: “You mean I can pay this second. Yes or no?” After a yes, a match lights her candle, then the wall turns red: “I just tried. It failed.” Her trust falls from 3 to 1 of 5." width="880"></a>
 
 </div>
 
