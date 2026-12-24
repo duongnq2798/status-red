@@ -77,10 +77,11 @@ it('logs no player text, even with SDK debug logging switched on', async () => {
   for (const level of ['debug', 'info', 'log', 'warn', 'error'] as const) {
     vi.spyOn(console, level).mockImplementation((...args) => void lines.push(...args));
   }
-  stall = (response) => {
-    response.writeHead(400, { 'content-type': 'application/json' });
-    response.end('{"type":"error","error":{"type":"invalid_request_error","message":"bad: my secret sentence"}}');
-  };
+  // Answered at once and without the network: this test is about the log, so a busy machine must not turn it into a timeout.
+  vi.stubGlobal('fetch', async () => Response.json(
+    { type: 'error', error: { type: 'invalid_request_error', message: 'bad: my secret sentence' } },
+    { status: 400 },
+  ));
   expect(await createClaudeAi()!.read({ text: 'my secret sentence', asking: false })).toBeNull();
   const { inspect } = await import('node:util');
   expect(inspect(lines, { depth: null })).not.toContain('secret');
