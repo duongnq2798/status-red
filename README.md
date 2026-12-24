@@ -113,11 +113,11 @@ npm test
 npm run typecheck
 ```
 
-On 2026-12-24, `npm test` ran 977 tests in 28 files, all passing, with no keys set, and the type check reported no errors. The tests cover the game rules, the claim reader, the local call and the voice server code. They are not a test of a real voice call. `npx vitest run tests/claims` runs the claim sentences alone.
+On 2026-12-24, `npm test` ran 990 tests in 29 files, all passing, with no keys set, and the type check reported no errors. The tests cover the game rules, the claim reader, the local call and the voice server code. They are not a test of a real voice call. `npx vitest run tests/claims` runs the claim sentences alone.
 
 ## Known limits
 
-- **Voice:** one short real call so far, on 2026-12-24, with one speaker. The server log shows four spoken sentences and an answer to each, and the speaker reported that every step of a short list worked, "Yes or no?" after "It is fixed now." included. That is a first check, not a measurement: recognition of different accents, the delay a player notices and the cost per call are unknown.
+- **Voice:** one short real call so far, on 2026-12-24, with one speaker. The server log shows four spoken sentences and an answer to each, and the speaker reported that every step of a short list worked, "Yes or no?" after "It is fixed now." included. That is a first check, not a measurement. The test with three speakers is written down in [docs/VOICE_TEST.md](docs/VOICE_TEST.md) and has not been run: recognition of different accents, the delay a player notices and the cost per call are unknown.
 - No real players have been measured, and whether Claude labels unsure sentences correctly is untested.
 - Without a key you may have to say things more plainly.
 - One incident with two possible causes, in English only.
