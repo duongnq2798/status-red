@@ -18,3 +18,10 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm test
+      # Every box in a diagram names the code it stands for, so this fails when that code is gone.
+      - name: The diagrams still match the code
+        working-directory: docs/diagrams/source
+        run: |
+          npm ci
+          npm run build
+          git diff --exit-code -- ..

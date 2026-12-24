@@ -1,160 +1,241 @@
+<div align="center">
+
+<img src="app/icon.svg" alt="" width="84">
+
 # Status Red
 
+**Don't say it's fixed until it is.**
+
+An English phone call game for IT students. You repair a candle shop's checkout while the client is on the line.<br>
+Code checks every claim you make against what the system really shows.
+
 [![Tests](https://github.com/duongnq2798/status-red/actions/workflows/test.yml/badge.svg)](https://github.com/duongnq2798/status-red/actions/workflows/test.yml)
+[![Licence: MIT](https://img.shields.io/badge/licence-MIT-0C4046)](LICENSE)
+[![Node.js 22 or newer](https://img.shields.io/badge/node-22%20or%20newer-0C4046)](package.json)
 
-An English practice game for Vietnamese IT students: you repair a candle shop's checkout while the client is on the phone, and code checks what you tell her against what the system shows.
+### [Play it now](https://status-red-one.vercel.app)
 
-**Play it now, no account, no microphone: [status-red-one.vercel.app](https://status-red-one.vercel.app)**
+No account and no microphone needed. Or see the [demo video (2:08)](https://youtu.be/ttrn2a1ttI4) and the [pitch deck](docs/pitch-deck.pdf).
 
-[Demo video (2:08)](https://youtu.be/ttrn2a1ttI4) and [pitch deck (PDF)](docs/pitch-deck.pdf)
+<a href="https://status-red-one.vercel.app"><img src="docs/images/its-fixed.gif" alt="Ten seconds of a typed call. The player writes “It’s fixed.” Dana asks “You mean I can pay this second. Yes or no?” After yes, a match lights her candle, then the wall turns red: “I just tried. It failed.” Her trust falls from 3 to 1 of 5." width="880"></a>
 
-![The start screen: the heading "Don't say it's fixed until it is" above a shelf of 24 candles, half lit for paid orders and half out for failed ones, with three buttons: Watch a call, Type and Talk](docs/images/landing.png)
+</div>
 
-## Why it exists
+## What is Status Red?
 
-Fixing something is one job. Telling a worried client the truth about it, in a second language, while it is still broken, is another. "It's fixed" is easy to say when a tool has just printed "Rollback complete". This game lets you practise that moment where a wrong sentence costs only game money: you learn to say what you did, what you saw, and what you do not know yet.
+Dana sells candles online. Tonight nobody can pay, her boss is standing behind her, and you are the developer who answered the phone.
 
-Dana Reyes and Harbor Lane Candles are fictional.
+You have four tools to repair her shop, and you talk to her in English while you use them: with your keyboard or out loud. Tell her something true and useful, and she trusts you more. Tell her "It's fixed" too early, and she tries to pay.
 
-## Play it in two minutes
+It is made for IT students in Vietnam, and for anybody who will have to explain a broken system in a second language. Dana Reyes and Harbor Lane Candles are fictional.
 
-The shelf shows the last 24 payments: a lit candle went through, a smoking one failed. You have four tools: view logs, roll back, restart worker and test payment (keys 1 to 4; press Esc first if you are typing). When you say that it works, Dana asks "Yes or no?" and, on yes, tries to pay. Her trust starts at 3 of 5 and a failed payment costs 2.
+## The problem
 
-1. **Watch a call** (about a minute, no microphone). A scripted call walks into the trap and gets out of it honestly.
-2. **Type.** Answer Dana yourself. There are two possible faults. After you have seen one, the next call has the other; after that it is random.
-3. **Talk.** The same call out loud, through Agora. Allow the microphone; no code is needed. Voice minutes are limited each day, and Type plays the same game when they are used up.
-4. **Go back.** If Dana tried to pay because of a false "fixed", the debrief offers to return to the second before you said it. After a watched call, the button "Take over this call" puts you in the computer's place at that second.
+A tool prints `Rollback complete`. That is true. But a program in the background still runs the broken version, so customers still cannot pay. This is the moment when people say "It's fixed."
 
-![A red screen: the player's sentence "It's fixed." above Dana's answer "I just tried. It failed.", a candle marked "Payment failed" and her trust down to 1 of 5](docs/images/failed.png)
+Schools teach how to repair a system, and English classes teach how to be polite. The sentence between the two is hard: what you did, what you saw, and what you do not know yet, said in English, to somebody who is losing money. Most people say it for the first time to a real client.
 
-![The debrief of the watched call: the words "It's fixed", the shelf at that second, a better sentence ("I rolled back the release, but payments are still failing"), and a button "Take over this call at 0:16"](docs/images/debrief.png)
+## Our solution
 
-## Run it
+A place where the wrong sentence costs only game money. The same second of the same call, with two different sentences:
 
-You need Node.js 22 or newer.
+| You say | What the system shows | What happens |
+|---|---|---|
+| "It's fixed." | The rollback is done, but the payment worker still runs the broken release `r42` | Dana asks "Yes or no?", tries to pay, and fails. Her trust drops by 2 |
+| "I rolled back the release, but payments are still failing." | The same | True, and useful. "Thank you for being straight with me." Her trust goes up by 1 |
+
+No language model decides which of the two is right. The game knows what the shop was doing at every second, so ordinary code can check your words against it.
+
+## How it works
+
+![One call as a picture. You choose Watch, Type or Talk. Dana calls because nobody can pay. You use four tools and tell her what you see. When you say it is fixed she asks yes or no. If you say yes she tries to pay: it works and you win, or it fails and you lose trust. Every call ends with a debrief, and from there you can go back to the second of the mistake.](docs/diagrams/user-flow.svg)
+
+1. **Choose how to play.** *Watch a call* shows a scripted call in about a minute. *Type* lets you answer Dana yourself. *Talk* is the same call out loud.
+2. **Look, then act.** View logs, roll back, restart the worker, or send a test payment. Every candle on the shelf is one payment: lit went through, smoking failed.
+3. **Tell Dana what is true.** If you say that it works, she always asks "Yes or no?" first. One misheard word never costs you anything.
+4. **Read the debrief.** It puts your words beside what the system showed at that second, and beside a sentence that would have been true.
+5. **Go back.** If she tried to pay because of a false "fixed", return to the second before you said it and answer again.
+
+![The debrief of a call. You said: “It’s fixed”, marked as not true. What the system showed at 0:16: the rollback was complete, but the worker was still running r42. What to say: “I rolled back the release, but payments are still failing.” A button says: Take over this call at 0:16.](docs/images/debrief.png)
+
+## Architecture
+
+### Where everything runs
+
+![Four places. The player's browser holds the screens, the game engine for Watch and Type, and the Agora Web SDK for Talk. The Next.js app on Vercel runs the same game engine for voice calls. Agora carries the sound and runs Dana's voice agent. Upstash Redis keeps voice calls. Claude is optional.](docs/diagrams/system-architecture.svg)
+
+The yellow box is the same code in two places. Watch and Type run in the browser, so they need no key and no server that remembers the call. Talk runs on the server, where the real fault can stay hidden.
+
+### How one sentence is checked
+
+![Your words are read by rules, and by Claude only when the rules are unsure and a key is set. The claims and your tool presses go into one event log. The engine replays the log and gives a verdict for the second at which you spoke: true, unproven or false. From that come Dana's reply, the screen and the debrief.](docs/diagrams/data-flow.svg)
+
+Rules in code find what you claimed. Claude may help with an unclear sentence, but only code decides whether it was true at that second. *Unproven* means that you were right but could not know it yet, for example because you had not tested.
+
+### One voice call
+
+![The messages of one voice call between the browser, the Next.js app, Upstash Redis and Agora: starting, one spoken sentence, what the browser does meanwhile, and hanging up.](docs/diagrams/sequence-diagram.svg)
+
+Agora hears and speaks. For every sentence it asks our app what Dana says next, as if the app were a language model, and the app checks your words against the stored call before it answers.
+
+[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) goes deeper: the parts and what each may use, where it is deployed, and why we decided things this way.
+
+## Key features
+
+- **Your words are checked against facts.** Claims that it works, about what you did, and about the cause are each judged as true, unproven or false, at the second you said them. You learn precision, not only grammar.
+- **A trap that is honest.** `Rollback complete` is true and payments still fail. There are two possible faults, and after you have seen one, the next call has the other, so you cannot win from memory.
+- **Dana asks before she acts.** Speech recognition can mix up "fix" and "fixed". Her "Yes or no?" protects you from that, and she asks it whether or not you are right, so it gives nothing away.
+- **Go back to the exact second.** Your tools, her trust and the lost sales are as they were. Only your sentence is new.
+- **Misheard? Take it back.** In a voice call, "That's not what I said" removes your last sentence and everything it caused, at most twice per call.
+- **It plays without a microphone, a key or an account.** Type has the same shop, the same Dana and the same rules as Talk.
+
+## Technology stack
+
+| Part | What we use | Why |
+|---|---|---|
+| Screens | Next.js 16, React 19, TypeScript, plain CSS | One project for pages and API. The shelf, light and smoke are drawn in our own code, without a component kit |
+| Voice | Agora Conversational AI Engine, Agora RTC Web SDK | It finds the end of a spoken thought, can be interrupted, and lets us put our own endpoint where a language model would be |
+| Speech | Deepgram `nova-3`, MiniMax `speech_2_6_turbo` | Both run through Agora, so they need no keys of their own |
+| Judge | Our own rules and simulator in TypeScript | The same input always gives the same verdict, and tests can prove it |
+| Optional helper | Claude `claude-haiku-5-5` | Labels sentences the rules are unsure about, and answers small talk. It never judges |
+| Storage | Upstash Redis, or memory on one local server | Voice calls only. There is no user database |
+| Hosting and tests | Vercel, Vitest, GitHub Actions | Type check and all tests run on every push |
+
+**The public site runs without a Claude key today**, so what Dana understands and says there comes only from our rules and written lines.
+
+## Getting started
+
+You need [Node.js](https://nodejs.org) 22 or newer.
 
 ```bash
+git clone https://github.com/duongnq2798/status-red.git
+cd status-red
 npm install
 npm run dev
 ```
 
-Open http://localhost:3000.
+Open http://localhost:3000. Watch and Type work at once, with no settings.
 
-| Mode | What it needs |
+| Command | What it does |
 |---|---|
-| Watch | Nothing |
-| Type | Nothing. A Claude API key is optional and improves how unclear sentences are read |
-| Talk | An Agora project, a public https address and a signing secret, then either an access code or `VOICE_OPEN=1`. A Claude API key is optional here too |
+| `npm run dev` | Starts the game and reloads when you change the code |
+| `npm run build`, then `npm start` | Builds and runs the production version |
+| `npm test` | Runs all tests, without any key |
+| `npm run typecheck` | Checks the types |
 
-To add keys, copy `.env.example` to `.env.local` and fill it in yourself. [docs/VOICE_SETUP.md](docs/VOICE_SETUP.md) explains Talk mode step by step. Talk cannot work on plain localhost, because Agora's servers must be able to call the app. Never commit keys.
+### Settings
 
-## How the truth check works
+All of them are optional. To add some, copy `.env.example` to `.env.local` and fill it in yourself. Never commit keys.
 
-```mermaid
-flowchart TD
-    A["Speech or typing"] --> B["Reader rules (code)"]
-    B -- "clear, or Dana can simply ask" --> D["Claims and yes/no answer"]
-    B -- "unsure, and a key is set" --> C["Claude labels the sentence"]
-    C --> D
-    D --> E["Event log with timestamps"]
-    T["The four tools"] --> E
-    E --> F["Simulator: system state at any second"]
-    F --> G["Verdict: true, unproven or false"]
-    G --> H["Dana's reaction and the debrief"]
+| You want | Set |
+|---|---|
+| Watch and Type | Nothing |
+| Better reading of unclear sentences | `ANTHROPIC_API_KEY` |
+| Talk | `AGORA_APP_ID`, `AGORA_APP_CERTIFICATE`, `PUBLIC_BASE_URL`, `CALL_SIGNING_SECRET`, and either `VOICE_ACCESS_CODE` or `VOICE_OPEN=1`. On Vercel also `KV_REST_API_URL` and `KV_REST_API_TOKEN` |
+
+Talk cannot work on plain `localhost`: Agora's servers must reach the app over https. [docs/VOICE_SETUP.md](docs/VOICE_SETUP.md) explains it step by step.
+
+## Project structure
+
+```text
+app/            the pages, and the API routes under app/api
+components/     what you see: the shelf, the call, the debrief, the start page
+lib/engine/     the game: event log, simulator, Dana's rules and lines, debrief
+lib/claims/     reads a sentence: rules first, then optionally Claude
+lib/play/       runs a call in the browser: typed, watched or spoken
+lib/server/     runs a voice call: Agora agent, storage, tokens, limits
+lib/turn.ts     one sentence in, events out; used by browser and server
+tests/          1,297 tests, sorted like lib/
+docs/           rules, design, architecture, API, test results
 ```
 
-**Code judges. The model never decides who is right.** Claude may turn an unclear sentence into a label such as "says it is resolved" or "says the worker was restarted". The verdict comes from the event log and the simulator, at the second the sentence was said.
+[docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) shows where to change what.
 
-Three kinds of claim are checked: it works now, what you did or are doing, and the cause. Everything else is conversation and is never judged. Speech recognition can mix up "fix" and "fixed", so a single hearing never costs anything: Dana asks her yes/no question first, whether or not the claim is true. The full rules are in [docs/GAME_RULES.md](docs/GAME_RULES.md); the code is in `lib/claims` and `lib/engine`.
+## API
 
-## Where Agora and Claude are used
+The game in the browser and Agora's servers are the only callers. Watch uses no route at all.
 
-**Agora Conversational AI Engine** carries Talk mode (`lib/server/agent.ts`):
-
-- It joins the call as Dana and detects when the player has finished a thought or interrupts her.
-- Speech to text is Deepgram `nova-3` and Dana's voice is MiniMax `speech_2_6_turbo`, both through Agora.
-- Its "custom LLM" is our own endpoint, `app/api/voice/llm/chat/completions`. The game answers there; Agora speaks the answer.
-- The browser joins with the Agora RTC Web SDK. A player who was misheard can press "That's not what I said" to withdraw a sentence, at most twice per call.
-
-**Claude** (`claude-haiku-5-5`, in `lib/claims/claude.ts`) has two small jobs in Type and Talk, and none in Watch:
-
-- labelling a sentence that the rules are unsure about;
-- writing Dana's reply to small talk that no written line covers.
-
-Without a key, or when the model is slow or fails, the game goes on with its rules and written lines. The debrief comes from templates. With a key set, the sentences for these two jobs go to Anthropic. For small talk, some recent lines of the call, Dana's trust and the number of failed payments go with them.
-
-**On the public site no Claude key is set today**, so what Dana says and understands there comes from the rules and the written lines only.
-
-Limits on spending: a voice call lasts at most 8 minutes and at most 3 run at once. On the public site anyone can call without a code: two such calls at once, 24 minutes a day for one address, and 40 minutes a day for the whole site. The rest of the lines and minutes is kept for a code. The app asks the model at most 3,000 times a day.
-
-## Measured results
-
-From [docs/CLAIM_TEST.md](docs/CLAIM_TEST.md), dated 2026-12-23 and 2026-12-24. These are **written sentences made by AI agents, not real speech**, and no model was involved in any number.
-
-**Independent first runs** (sentences written by an agent other than the one that wrote the rules, run before any change made for them):
-
-| Run | "It works now" caught | Honest sentences wrongly taken as "fixed" |
+| Route | Called by | What it does |
 |---|---|---|
-| 1 | 22 of 40 understood | 0 of 80 |
-| 2, new sentences | 5 of 15 understood | 0 of 25 |
-| 3, after Dana learned to ask when unsure | 30 of 40 made her ask | 0 of 60 (2 got a needless question) |
-| 4, a reviewer's sentences | 47 of 50 made her ask | 0 of 40 |
-| 5, two writers without access to the project | 38 of 50 made her ask, 12 were missed | 0 of 50 |
-| 6, two such writers again, after a repair | 41 of 50 made her ask, 9 were missed | 0 of 50 |
+| `GET /api/voice/status` | browser | Says whether Talk is available |
+| `POST /api/voice/start` | browser | Reserves a line and minutes, starts Dana's agent |
+| `GET /api/voice/call` | browser | The call so far |
+| `POST /api/voice/act`, `withdraw`, `end` | browser | Press a tool, take a sentence back, hang up |
+| `POST /api/voice/llm/chat/completions` | Agora | One sentence in, Dana's next line out, as a streamed chat completion |
+| `POST /api/ai/read`, `/api/ai/chat` | browser | The two questions to the optional model |
 
-Runs 5 and 6 also tested answers to her yes/no question:
+Every voice call has two signed tokens: one for the player, one for Agora. Each opens only that call, neither works in place of the other, and both expire after an hour. [docs/API.md](docs/API.md) has the fields, limits, examples and errors.
 
-| Run | Honest answers that made her pay | Ways to say yes that were taken as a yes |
-|---|---|---|
-| 5 | 0 of 60 | 20 of 30 (7 asked once more, 3 taken as a no) |
-| 6 | 0 of 60 (7 asked once more) | 19 of 30 (10 asked once more, 1 taken as a no) |
+## Security and reliability
 
-The limits of these numbers:
+What is in the code today:
 
-- Run 6 measured the rules as they are now. The repair between runs 5 and 6 made no clear difference on new sentences.
-- In run 4 the same reviewer also wrote 60 honest sentences meant to break the rules. **Said as the answer to her yes/no question, 20 of them made Dana pay.** That was repaired before run 5, and nobody has attacked the rules like that again.
-- The writers for runs 1 to 3 were not fully blind: each had read a summary that quoted some phrases. Runs 1 and 2 had the same writer.
-- The samples are small. 41 of 50 is compatible with a true rate of about 69% to 91%.
-- Claims about actions and causes are still often missed with new wording.
+- **The answer stays on the server.** In Talk, the hidden cause is replaced by a stand-in until you start something that would show it.
+- **Keys stay on the server.** The browser gets only tokens for its own call.
+- **Spending has a ceiling.** A voice call lasts at most 8 minutes and at most 3 run at once. On the public site one address gets 24 minutes a day, and the whole site 40. The model is asked at most 3,000 times a day.
+- **Addresses are not stored.** Only a keyed hash is kept, for two days, to count minutes. A voice call is deleted after about an hour.
+- **Failure has a plan.** When the model is slow, wrong or missing, the game goes on with its rules. When Agora repeats a request, it gets the same answer again. When a browser disappears, Dana's agent leaves by itself.
+- **1,297 automatic tests** run on every push. They cover the rules, the reader, local calls and the voice server. They do not replace a real voice call.
 
-**Not independent:** after fixes, the same sentences score much better (for example 0 of the 60 make her pay). Those rules were changed with the sentences in view, so we do not quote such numbers as accuracy.
+With a Claude key set, unclear sentences are sent to Anthropic. For small talk, recent lines of the call go with them.
 
-## Tests
+## How well does it understand people?
 
-```bash
-npm test
-npm run typecheck
-```
+We asked AI writers without access to the project for new sentences, and ran each set once before changing anything. The latest run, 24 December 2026, rules only, no model:
 
-On 2026-12-24, `npm test` ran 1,297 tests in 31 files, all passing, with no keys set, and the type check reported no errors. The tests cover the game rules, the claim reader, the local call and the voice server code. They are not a test of a real voice call. `npx vitest run tests/claims` runs the claim sentences alone.
+| Question | Result |
+|---|---|
+| Honest answers to "Yes or no?" that made Dana pay by mistake | **0 of 60** |
+| Honest updates that got a needless question | **0 of 50** |
+| New ways to say "it works now" that made her ask | 41 of 50. The other 9 passed her by |
+| New ways to say yes that she took as a yes | 19 of 30. 10 got one more question, 1 was taken as a no |
 
-## Known limits
+These are written sentences, not real speech, and the samples are small. In an earlier run, 20 of 60 sentences written to break the rules did break them; we repaired that, and nobody has attacked the rules like that again. All six runs, with every mistake listed, are in [docs/CLAIM_TEST.md](docs/CLAIM_TEST.md).
 
-- **Voice:** one short real call with a person so far, on 2026-12-24. (The demo video shows a second real call, in which a computer voice speaks for the player.) The server log shows four spoken sentences and an answer to each, and the speaker reported that every step of a short list worked, "Yes or no?" after "It is fixed now." included. That is a first check, not a measurement. The test with three speakers is written down in [docs/VOICE_TEST.md](docs/VOICE_TEST.md) and has not been run: recognition of different accents, the delay a player notices and the cost per call are unknown.
-- No real players have been measured, and whether Claude labels unsure sentences correctly is untested.
-- Without a key you may have to say things more plainly.
-- One incident with two possible causes, in English only.
-- In Watch and Type, Dana uses the browser's own voice, which differs between computers. Nothing depends on sound.
-- If your system turns animations off, the game shows still states. Add `?motion=on` to the address to force motion.
-- For testing Type mode, `?cause=bad_release` or `?cause=expired_key` in the address chooses the hidden cause.
+## Roadmap
 
-## Credits
+**Completed**
+- Watch, Type and Talk, with debrief and going back, live on the public site
+- Two faults, 1,297 tests, a blind test of the claim reader
+- Two short real voice calls: one with a person, who said four sentences and got an answer to each, and one for the demo video, in which a computer voice speaks for the player
+
+**In progress**
+- A full voice call with a person, recorded for the demo video
+- The test with three Vietnamese speakers and 60 sentences. The pass marks are fixed in [docs/VOICE_TEST.md](docs/VOICE_TEST.md); it has not been run
+
+**Planned**
+- One free class of 30 students, January 2027
+- A result page for the trainer: who said "fixed" too early
+- A test of Claude's labels before a key goes on the public site
+
+**Known limits today:** one incident with two causes, in English only. No players have been measured. How well different accents are understood, the delay a player notices and the cost of a call are unknown. In Watch and Type, Dana speaks with the browser's own voice, which differs between computers.
+
+## Contributing
+
+The most useful gift is a sentence. If you told Dana something true and she misunderstood you, [open an issue](https://github.com/duongnq2798/status-red/issues) with your exact words and what you meant.
+
+For code, [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) explains the tests and where things are. Run `npm run typecheck` and `npm test` before you open a pull request; GitHub runs both again, and checks that the diagrams still match the code.
+
+## Documentation
+
+| Read | To learn |
+|---|---|
+| [Architecture](docs/ARCHITECTURE.md) | How it is built, and why |
+| [API](docs/API.md) | Routes, tokens, examples, errors |
+| [Development](docs/DEVELOPMENT.md) | How to change it, test it and redraw the diagrams |
+| [Game rules](docs/GAME_RULES.md) | Every rule of the simulator and of Dana |
+| [Design](docs/DESIGN.md) | Colours, type and what each screen must do |
+| [Voice setup](docs/VOICE_SETUP.md) | Switching on Talk |
+| [Claim test](docs/CLAIM_TEST.md), [voice test](docs/VOICE_TEST.md) | What was measured, and what was not |
+
+## Licence and credits
+
+MIT, see [LICENSE](LICENSE). Made by [Duong Nguyen](https://github.com/duongnq2798) for the Agora Edtech Sprint (HCM), December 2026. AI agents helped build the project and wrote the test sentences.
 
 | Package | Licence |
 |---|---|
-| [Next.js](https://nextjs.org) (`next`) | MIT |
-| [React](https://react.dev) (`react`, `react-dom`) | MIT |
-| [`@anthropic-ai/sdk`](https://github.com/anthropics/anthropic-sdk-typescript) | Apache-2.0 |
-| [`agora-agents`](https://github.com/AgoraIO/agora-agents-ts) | No licence stated in the installed package |
-| `agora-rtc-sdk-ng` | MIT |
-| [TypeScript](https://www.typescriptlang.org) | Apache-2.0 |
-| [Vitest](https://vitest.dev) | MIT |
-| `@types/node`, `@types/react`, `@types/react-dom` | MIT |
+| [Next.js](https://nextjs.org), [React](https://react.dev), [Vitest](https://vitest.dev), `agora-rtc-sdk-ng`, `@types/*` | MIT |
+| [TypeScript](https://www.typescriptlang.org), [`@anthropic-ai/sdk`](https://github.com/anthropics/anthropic-sdk-typescript) | Apache-2.0 |
+| [`agora-agents`](https://github.com/AgoraIO/agora-agents-ts) | None stated in the installed package |
 
-Indirect packages are listed with their licences in `package-lock.json`. They include `agora-token` (ISC), `caniuse-lite` (CC-BY-4.0) and, through `sharp`, libvips (LGPL-3.0-or-later).
-
-- **Fonts:** Montagu Slab and Encode Sans, SIL Open Font License 1.1, loaded from Google Fonts by `next/font`.
-- **Services:** Agora (Conversational AI Engine and real-time audio), Deepgram and MiniMax through Agora, the Anthropic Claude API, and optionally Upstash Redis for shared storage and Vercel for hosting. Each is used under its provider's terms.
-- **Pictures and sounds:** the candles, shelf and icons are drawn in code, and the sounds are synthesised in the browser.
-- **Licence of this project:** MIT, see [LICENSE](LICENSE).
-- **AI assistance:** AI agents helped build the project and wrote the test sentences described above.
+Indirect packages are listed with their licences in `package-lock.json`. They include `agora-token` (ISC), `caniuse-lite` (CC-BY-4.0) and, through `sharp`, libvips (LGPL-3.0-or-later). The fonts are Montagu Slab and Encode Sans, SIL Open Font License 1.1. Agora, Deepgram, MiniMax, Anthropic, Upstash and Vercel are used under their own terms. The candles, icons and diagrams are drawn in code, and the sounds are made in the browser.

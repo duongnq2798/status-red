@@ -2,7 +2,7 @@
 
 "Watch" and "Type" work without any of this. "Talk" needs an Agora project and a public https address.
 
-**Why localhost is not enough:** Agora's servers call this app for every sentence Dana says. They cannot reach `localhost`, so there the call would start, Dana would greet you, and then she would never answer.
+**Why localhost is not enough:** Agora's servers call this app for every sentence the player says, to get Dana's answer. They cannot reach `localhost`, so there the call would start, Dana would greet you, and then she would never answer.
 
 ## 1. Agora Console (console.agora.io)
 
@@ -44,7 +44,7 @@ Fill these in yourself, in `.env.local` or in your host's settings. Never paste 
 
 ## 4. Check before you call
 
-1. Open `/api/voice/status`. It must say `{"configured":true}`. If it says `false`, the server log names the variable to fix.
+1. Open `/api/voice/status`. It must say `"configured":true`. If it says `false`, the server log names the variable to fix.
 2. Run `curl.exe -i -X POST https://YOUR-ADDRESS/api/voice/llm/chat/completions`
 
 | Answer | Meaning |

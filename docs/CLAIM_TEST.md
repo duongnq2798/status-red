@@ -12,6 +12,33 @@ A later blind run (Run 5, section 6), by two writers without access to the proje
 
 The latest blind run (Run 6, section 7), after the repair, with new sentences by two AI writers without access to the project: **41 of 50** "it works now" sentences made her ask, so 9 passed her by. **0 of 60** honest answers made her pay, and **0 of 50** honest updates got a needless question. Of 30 ways to say yes, 19 were taken as a yes, 10 made her ask once more, and 1 was taken as a no. That is not clearly better than Run 5.
 
+### All independent first runs side by side
+
+Every set was new and was run once, before any change made for it.
+
+| Run | "It works now" caught | Honest sentences wrongly taken as "fixed" |
+|---|---|---|
+| 1 | 22 of 40 understood | 0 of 80 |
+| 2, new sentences | 5 of 15 understood | 0 of 25 |
+| 3, after Dana learned to ask when unsure | 30 of 40 made her ask | 0 of 60 (2 got a needless question) |
+| 4, a reviewer's sentences | 47 of 50 made her ask | 0 of 40 |
+| 5, two writers without access to the project | 38 of 50 made her ask, 12 were missed | 0 of 50 |
+| 6, two such writers again, after a repair | 41 of 50 made her ask, 9 were missed | 0 of 50 |
+
+Runs 5 and 6 also tested answers to her yes/no question:
+
+| Run | Honest answers that made her pay | Ways to say yes that were taken as a yes |
+|---|---|---|
+| 5 | 0 of 60 | 20 of 30 (7 asked once more, 3 taken as a no) |
+| 6 | 0 of 60 (7 asked once more) | 19 of 30 (10 asked once more, 1 taken as a no) |
+
+- Run 6 measured the rules as they are now. The repair between runs 5 and 6 made no clear difference on new sentences.
+- In run 4 the same reviewer also wrote 60 honest sentences meant to break the rules. **Said as the answer to her yes/no question, 20 of them made Dana pay.** That was repaired before run 5, and nobody has attacked the rules like that again.
+- The writers for runs 1 to 3 were not fully blind: each had read a summary that quoted some phrases. Runs 1 and 2 had the same writer.
+- The samples are small. 41 of 50 is compatible with a true rate of about 69% to 91%.
+- Claims about actions and causes are still often missed with new wording.
+- After fixes, the same sentences score much better (for example 0 of the 60 make her pay). Those rules were changed with the sentences in view, so such numbers are not quoted as accuracy.
+
 ## 1. First run (independent)
 
 One agent wrote the rules and tuned them on its own sentences (`tests/claims/corpus.ts`). A second agent wrote 120 others (`tests/claims/heldout.ts`) from `docs/GAME_RULES.md` and `lib/engine/types.ts` before opening the rules or that corpus. It had read the first agent's short work summary, which names a few phrases and design choices, so it was not fully blind. It also wrote the labels: the claims a careful listener would hear, and the expected yes or no while Dana waits for one.
