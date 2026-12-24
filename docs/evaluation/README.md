@@ -10,7 +10,7 @@ node docs/evaluation/players/players.mjs       # about a minute
 
 Each script prints its tables, compares every number with the recorded run, and ends with an error if one is different.
 
-The plan of each experiment was written before its first run. One thing was known already: how Status Red reads the 190 unchanged sentences, from blind run 6. So for Status Red the first part is a repetition, not a blind test. A second AI agent then rebuilt both from the plans, with its own code, and got the same counts. It also called some comparisons unfair. What we added after that is marked *later*, here and in the plans.
+The plan of each experiment was written before its first run. One thing was known already: how Status Red reads the 190 unchanged sentences, from blind run 6. So for Status Red the first part is a repetition, not a blind test. A second AI agent then rebuilt both from the plans, with its own code, and got the same counts. It also called some comparisons unfair. What we added after that is marked *later*.
 
 The sentences are typed, and AI writers wrote them. **No student and no speech is measured here.** The six runs of the claim reader are in [CLAIM_TEST.md](../CLAIM_TEST.md).
 
